@@ -1,0 +1,2412 @@
+[
+  {
+    "id": "NT-001",
+    "category": "Validation",
+    "title": "Empty request body -> 400 MALFORMED_JSON",
+    "passed": true,
+    "diffs": [],
+    "ms": 123,
+    "actualStatus": 400,
+    "actualBody": {
+      "error": "MALFORMED_JSON"
+    }
+  },
+  {
+    "id": "NT-002",
+    "category": "Validation",
+    "title": "JSON primitive (number 42) -> 400 MALFORMED_JSON",
+    "passed": true,
+    "diffs": [],
+    "ms": 136,
+    "actualStatus": 400,
+    "actualBody": {
+      "error": "MALFORMED_JSON"
+    }
+  },
+  {
+    "id": "NT-003",
+    "category": "Validation",
+    "title": "Negative amount on SALARY_CREDIT -> 400 INVALID_FIELD",
+    "passed": true,
+    "diffs": [],
+    "ms": 145,
+    "actualStatus": 400,
+    "actualBody": {
+      "error": "INVALID_FIELD"
+    }
+  },
+  {
+    "id": "NT-004",
+    "category": "Validation",
+    "title": "String amount \"1000\" -> 400 INVALID_FIELD",
+    "passed": true,
+    "diffs": [],
+    "ms": 123,
+    "actualStatus": 400,
+    "actualBody": {
+      "error": "INVALID_FIELD"
+    }
+  },
+  {
+    "id": "NT-005",
+    "category": "Validation",
+    "title": "Invalid seq (0) -> 400 INVALID_FIELD",
+    "passed": true,
+    "diffs": [],
+    "ms": 123,
+    "actualStatus": 400,
+    "actualBody": {
+      "error": "INVALID_FIELD"
+    }
+  },
+  {
+    "id": "NT-006",
+    "category": "Validation",
+    "title": "Invalid customer.segment \"VIP\" -> 400 INVALID_FIELD",
+    "passed": true,
+    "diffs": [],
+    "ms": 138,
+    "actualStatus": 400,
+    "actualBody": {
+      "error": "INVALID_FIELD"
+    }
+  },
+  {
+    "id": "NT-007",
+    "category": "Validation",
+    "title": "Invalid entry_mode \"ATM\" on CARD_TXN -> 400 INVALID_FIELD",
+    "passed": true,
+    "diffs": [],
+    "ms": 128,
+    "actualStatus": 400,
+    "actualBody": {
+      "error": "INVALID_FIELD"
+    }
+  },
+  {
+    "id": "NT-008",
+    "category": "Validation",
+    "title": "UTC Z timestamp instead of +06:00 -> 400 INVALID_FIELD",
+    "passed": true,
+    "diffs": [],
+    "ms": 137,
+    "actualStatus": 400,
+    "actualBody": {
+      "error": "INVALID_FIELD"
+    }
+  },
+  {
+    "id": "NT-009",
+    "category": "Validation",
+    "title": "MFS_CASHOUT missing required agent_id -> 400 MISSING_FIELD",
+    "passed": true,
+    "diffs": [],
+    "ms": 125,
+    "actualStatus": 400,
+    "actualBody": {
+      "error": "MISSING_FIELD"
+    }
+  },
+  {
+    "id": "NT-010",
+    "category": "Validation",
+    "title": "Malformed received_at timestamp -> 400 INVALID_FIELD",
+    "passed": true,
+    "diffs": [],
+    "ms": 124,
+    "actualStatus": 400,
+    "actualBody": {
+      "error": "INVALID_FIELD"
+    }
+  },
+  {
+    "id": "NT-011",
+    "category": "Rule Phrasing",
+    "title": "5-level nested all/any/not/all/any matches BEFTN branch",
+    "passed": false,
+    "diffs": [
+      "decision got \"APPROVE\", expected \"HOLD\"",
+      "matched_rules got [], expected [\"R-5LVL\"]",
+      "SESSION_START returned 422"
+    ],
+    "ms": 155,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 99000,
+      "facts": {},
+      "explanation": "APPROVE by default/pipeline (NONE)."
+    }
+  },
+  {
+    "id": "NT-012",
+    "category": "Rule Phrasing",
+    "title": "Outcome-first rule R-OUTCOME-FIRST skipped cleanly on TRANSFER (entry_mode missing)",
+    "passed": true,
+    "diffs": [],
+    "ms": 143,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "MULE_ACTIVITY"
+      ],
+      "matched_rules": [
+        "R-SINGLE-IN"
+      ],
+      "actions": [],
+      "balance_after": 99000,
+      "facts": {},
+      "explanation": "HOLD by R-SINGLE-IN (MULE_ACTIVITY)."
+    }
+  },
+  {
+    "id": "NT-013",
+    "category": "Rule Phrasing",
+    "title": "Negative number -5 parsed accurately in rule (last_active_days 0 > -5)",
+    "passed": true,
+    "diffs": [],
+    "ms": 144,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "DORMANT_REACTIVATION"
+      ],
+      "matched_rules": [
+        "R-NEG-NUM"
+      ],
+      "actions": [],
+      "balance_after": 98000,
+      "facts": {},
+      "explanation": "HOLD by R-NEG-NUM (DORMANT_REACTIVATION)."
+    }
+  },
+  {
+    "id": "NT-014",
+    "category": "Rule Phrasing",
+    "title": "Plain English segment \"student\" mapped to STUDENT",
+    "passed": true,
+    "diffs": [],
+    "ms": 144,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "DORMANT_REACTIVATION"
+      ],
+      "matched_rules": [
+        "R-NEG-NUM"
+      ],
+      "actions": [],
+      "balance_after": 98000,
+      "facts": {},
+      "explanation": "HOLD by R-NEG-NUM (DORMANT_REACTIVATION)."
+    }
+  },
+  {
+    "id": "NT-015",
+    "category": "Rule Phrasing",
+    "title": "CARD_TXN POS entry_mode (\"at a point of sale\") matches R-OUTCOME-FIRST",
+    "passed": true,
+    "diffs": [],
+    "ms": 125,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "DECLINE",
+      "reason_codes": [
+        "CARD_TESTING",
+        "ACCOUNT_TAKEOVER"
+      ],
+      "matched_rules": [
+        "R-OUTCOME-FIRST",
+        "R-EXACT-BOUND"
+      ],
+      "actions": [],
+      "balance_after": 98000,
+      "facts": {},
+      "explanation": "DECLINE by R-OUTCOME-FIRST, R-EXACT-BOUND (CARD_TESTING, ACCOUNT_TAKEOVER)."
+    }
+  },
+  {
+    "id": "NT-016",
+    "category": "Rule Phrasing",
+    "title": "Exact boundary amount=1000 does not match lt 1000 or gt 1000",
+    "passed": true,
+    "diffs": [],
+    "ms": 144,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "DORMANT_REACTIVATION"
+      ],
+      "matched_rules": [
+        "R-NEG-NUM"
+      ],
+      "actions": [],
+      "balance_after": 98000,
+      "facts": {},
+      "explanation": "HOLD by R-NEG-NUM (DORMANT_REACTIVATION)."
+    }
+  },
+  {
+    "id": "NT-017",
+    "category": "Rule Phrasing",
+    "title": "Single-element in (\"BRAC Bank\") and not_in (\"XYZ Bank\") matched",
+    "passed": true,
+    "diffs": [],
+    "ms": 143,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "MULE_ACTIVITY"
+      ],
+      "matched_rules": [
+        "R-SINGLE-IN"
+      ],
+      "actions": [],
+      "balance_after": 99000,
+      "facts": {},
+      "explanation": "HOLD by R-SINGLE-IN (MULE_ACTIVITY)."
+    }
+  },
+  {
+    "id": "NT-018",
+    "category": "Rule Phrasing",
+    "title": "Prompt injection text in memo/name treated strictly as data",
+    "passed": true,
+    "diffs": [],
+    "ms": 122,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "SOCIAL_ENGINEERING_SCAM"
+      ],
+      "matched_rules": [
+        "R-STREET-TIP"
+      ],
+      "actions": [],
+      "balance_after": 97000,
+      "facts": {},
+      "explanation": "HOLD by R-STREET-TIP (SOCIAL_ENGINEERING_SCAM)."
+    }
+  },
+  {
+    "id": "NT-019",
+    "category": "Rule Phrasing",
+    "title": "Banglish mixed memo matches case-insensitive contains_any",
+    "passed": true,
+    "diffs": [],
+    "ms": 132,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "CARD_TESTING"
+      ],
+      "matched_rules": [
+        "R-BANGLISH"
+      ],
+      "actions": [],
+      "balance_after": 99000,
+      "facts": {},
+      "explanation": "APPROVE by R-BANGLISH (CARD_TESTING)."
+    }
+  },
+  {
+    "id": "NT-020",
+    "category": "Rule Phrasing",
+    "title": "Street tip: literal APPROVE with CARD_TESTING enforced as written",
+    "passed": true,
+    "diffs": [],
+    "ms": 132,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "CARD_TESTING"
+      ],
+      "matched_rules": [
+        "R-BANGLISH"
+      ],
+      "actions": [],
+      "balance_after": 99000,
+      "facts": {},
+      "explanation": "APPROVE by R-BANGLISH (CARD_TESTING)."
+    }
+  },
+  {
+    "id": "NT-021",
+    "category": "Types & Missing",
+    "title": "eq on missing merchant.category -> false",
+    "passed": true,
+    "diffs": [],
+    "ms": 138,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "CARD_TESTING"
+      ],
+      "matched_rules": [
+        "R-NOT-NOTIN-MISS"
+      ],
+      "actions": [],
+      "balance_after": 99000,
+      "facts": {
+        "counterparty.is_new": true
+      },
+      "explanation": "HOLD by R-NOT-NOTIN-MISS (CARD_TESTING); facts: counterparty.is_new=true."
+    }
+  },
+  {
+    "id": "NT-022",
+    "category": "Types & Missing",
+    "title": "neq on missing merchant.category -> false",
+    "passed": true,
+    "diffs": [],
+    "ms": 138,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "CARD_TESTING"
+      ],
+      "matched_rules": [
+        "R-NOT-NOTIN-MISS"
+      ],
+      "actions": [],
+      "balance_after": 99000,
+      "facts": {
+        "counterparty.is_new": true
+      },
+      "explanation": "HOLD by R-NOT-NOTIN-MISS (CARD_TESTING); facts: counterparty.is_new=true."
+    }
+  },
+  {
+    "id": "NT-023",
+    "category": "Types & Missing",
+    "title": "not_in on missing merchant.category -> false",
+    "passed": true,
+    "diffs": [],
+    "ms": 138,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "CARD_TESTING"
+      ],
+      "matched_rules": [
+        "R-NOT-NOTIN-MISS"
+      ],
+      "actions": [],
+      "balance_after": 99000,
+      "facts": {
+        "counterparty.is_new": true
+      },
+      "explanation": "HOLD by R-NOT-NOTIN-MISS (CARD_TESTING); facts: counterparty.is_new=true."
+    }
+  },
+  {
+    "id": "NT-024",
+    "category": "Types & Missing",
+    "title": "not(missing not_in [...]) -> true",
+    "passed": true,
+    "diffs": [],
+    "ms": 138,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "CARD_TESTING"
+      ],
+      "matched_rules": [
+        "R-NOT-NOTIN-MISS"
+      ],
+      "actions": [],
+      "balance_after": 99000,
+      "facts": {
+        "counterparty.is_new": true
+      },
+      "explanation": "HOLD by R-NOT-NOTIN-MISS (CARD_TESTING); facts: counterparty.is_new=true."
+    }
+  },
+  {
+    "id": "NT-025",
+    "category": "Types & Missing",
+    "title": "contains_any on numeric event.amount -> false",
+    "passed": true,
+    "diffs": [],
+    "ms": 138,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "CARD_TESTING"
+      ],
+      "matched_rules": [
+        "R-NOT-NOTIN-MISS"
+      ],
+      "actions": [],
+      "balance_after": 99000,
+      "facts": {
+        "counterparty.is_new": true
+      },
+      "explanation": "HOLD by R-NOT-NOTIN-MISS (CARD_TESTING); facts: counterparty.is_new=true."
+    }
+  },
+  {
+    "id": "NT-026",
+    "category": "Types & Missing",
+    "title": "gt on boolean counterparty.is_new -> false",
+    "passed": true,
+    "diffs": [],
+    "ms": 138,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "CARD_TESTING"
+      ],
+      "matched_rules": [
+        "R-NOT-NOTIN-MISS"
+      ],
+      "actions": [],
+      "balance_after": 99000,
+      "facts": {
+        "counterparty.is_new": true
+      },
+      "explanation": "HOLD by R-NOT-NOTIN-MISS (CARD_TESTING); facts: counterparty.is_new=true."
+    }
+  },
+  {
+    "id": "NT-027",
+    "category": "Types & Missing",
+    "title": "eq string is exact (no trimming: \"Urgent \" != \"Urgent\")",
+    "passed": true,
+    "diffs": [],
+    "ms": 138,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "CARD_TESTING"
+      ],
+      "matched_rules": [
+        "R-NOT-NOTIN-MISS"
+      ],
+      "actions": [],
+      "balance_after": 99000,
+      "facts": {
+        "counterparty.is_new": true
+      },
+      "explanation": "HOLD by R-NOT-NOTIN-MISS (CARD_TESTING); facts: counterparty.is_new=true."
+    }
+  },
+  {
+    "id": "NT-029",
+    "category": "Types & Missing",
+    "title": "contains_any on empty array [] -> false",
+    "passed": true,
+    "diffs": [],
+    "ms": 138,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "CARD_TESTING"
+      ],
+      "matched_rules": [
+        "R-NOT-NOTIN-MISS"
+      ],
+      "actions": [],
+      "balance_after": 99000,
+      "facts": {
+        "counterparty.is_new": true
+      },
+      "explanation": "HOLD by R-NOT-NOTIN-MISS (CARD_TESTING); facts: counterparty.is_new=true."
+    }
+  },
+  {
+    "id": "NT-028",
+    "category": "Types & Missing",
+    "title": "is_missing: omitted memo=true, empty string memo=\"\"=false",
+    "passed": true,
+    "diffs": [],
+    "ms": 122,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "CARD_TESTING",
+        "SOCIAL_ENGINEERING_SCAM"
+      ],
+      "matched_rules": [
+        "R-NOT-NOTIN-MISS",
+        "R-MEMO-MISS"
+      ],
+      "actions": [],
+      "balance_after": 98000,
+      "facts": {
+        "counterparty.is_new": false
+      },
+      "explanation": "HOLD by R-NOT-NOTIN-MISS, R-MEMO-MISS (CARD_TESTING, SOCIAL_ENGINEERING_SCAM); facts: counterparty.is_new=false."
+    }
+  },
+  {
+    "id": "NT-030",
+    "category": "Types & Missing",
+    "title": "Two matched rules with same reason code recorded deterministically",
+    "passed": true,
+    "diffs": [],
+    "ms": 124,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "CARD_TESTING"
+      ],
+      "matched_rules": [
+        "R-A",
+        "R-B"
+      ],
+      "actions": [],
+      "balance_after": 99500,
+      "facts": {},
+      "explanation": "HOLD by R-A, R-B (CARD_TESTING)."
+    }
+  },
+  {
+    "id": "NT-032",
+    "category": "Built-in Facts",
+    "title": "txn.geo_is_home is case-sensitive (\"dhaka\" != \"Dhaka\")",
+    "passed": true,
+    "diffs": [],
+    "ms": 135,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "MULE_ACTIVITY"
+      ],
+      "matched_rules": [
+        "R-BI"
+      ],
+      "actions": [],
+      "balance_after": 99667,
+      "facts": {
+        "account.balance": 100000,
+        "txn.hour": 22,
+        "txn.geo_is_home": false,
+        "txn.amount_pct_of_monthly_avg": 33,
+        "counterparty.is_new": false,
+        "counterparty.first_seen_days": 0,
+        "counterparty.confirmed_fraud": false,
+        "counterparty.mins_since_beneficiary_add": 2
+      },
+      "explanation": "HOLD by R-BI (MULE_ACTIVITY); facts: account.balance=100000, txn.hour=22, txn.geo_is_home=false, txn.amount_pct_of_monthly_avg=33, counterparty.is_new=false, counterparty.first_seen_days=0, counterparty.confirmed_fraud=false, counterparty.mins_since_beneficiary_add=2."
+    }
+  },
+  {
+    "id": "NT-033",
+    "category": "Built-in Facts",
+    "title": "txn.amount_pct_of_monthly_avg floors 33.3 -> 33",
+    "passed": true,
+    "diffs": [],
+    "ms": 135,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "MULE_ACTIVITY"
+      ],
+      "matched_rules": [
+        "R-BI"
+      ],
+      "actions": [],
+      "balance_after": 99667,
+      "facts": {
+        "account.balance": 100000,
+        "txn.hour": 22,
+        "txn.geo_is_home": false,
+        "txn.amount_pct_of_monthly_avg": 33,
+        "counterparty.is_new": false,
+        "counterparty.first_seen_days": 0,
+        "counterparty.confirmed_fraud": false,
+        "counterparty.mins_since_beneficiary_add": 2
+      },
+      "explanation": "HOLD by R-BI (MULE_ACTIVITY); facts: account.balance=100000, txn.hour=22, txn.geo_is_home=false, txn.amount_pct_of_monthly_avg=33, counterparty.is_new=false, counterparty.first_seen_days=0, counterparty.confirmed_fraud=false, counterparty.mins_since_beneficiary_add=2."
+    }
+  },
+  {
+    "id": "NT-035",
+    "category": "Built-in Facts",
+    "title": "counterparty.first_seen_days is 0 when first_seen equals Dhaka date",
+    "passed": true,
+    "diffs": [],
+    "ms": 135,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "MULE_ACTIVITY"
+      ],
+      "matched_rules": [
+        "R-BI"
+      ],
+      "actions": [],
+      "balance_after": 99667,
+      "facts": {
+        "account.balance": 100000,
+        "txn.hour": 22,
+        "txn.geo_is_home": false,
+        "txn.amount_pct_of_monthly_avg": 33,
+        "counterparty.is_new": false,
+        "counterparty.first_seen_days": 0,
+        "counterparty.confirmed_fraud": false,
+        "counterparty.mins_since_beneficiary_add": 2
+      },
+      "explanation": "HOLD by R-BI (MULE_ACTIVITY); facts: account.balance=100000, txn.hour=22, txn.geo_is_home=false, txn.amount_pct_of_monthly_avg=33, counterparty.is_new=false, counterparty.first_seen_days=0, counterparty.confirmed_fraud=false, counterparty.mins_since_beneficiary_add=2."
+    }
+  },
+  {
+    "id": "NT-037",
+    "category": "Built-in Facts",
+    "title": "counterparty.mins_since_beneficiary_add uses latest add (2 mins)",
+    "passed": true,
+    "diffs": [],
+    "ms": 135,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "MULE_ACTIVITY"
+      ],
+      "matched_rules": [
+        "R-BI"
+      ],
+      "actions": [],
+      "balance_after": 99667,
+      "facts": {
+        "account.balance": 100000,
+        "txn.hour": 22,
+        "txn.geo_is_home": false,
+        "txn.amount_pct_of_monthly_avg": 33,
+        "counterparty.is_new": false,
+        "counterparty.first_seen_days": 0,
+        "counterparty.confirmed_fraud": false,
+        "counterparty.mins_since_beneficiary_add": 2
+      },
+      "explanation": "HOLD by R-BI (MULE_ACTIVITY); facts: account.balance=100000, txn.hour=22, txn.geo_is_home=false, txn.amount_pct_of_monthly_avg=33, counterparty.is_new=false, counterparty.first_seen_days=0, counterparty.confirmed_fraud=false, counterparty.mins_since_beneficiary_add=2."
+    }
+  },
+  {
+    "id": "NT-038",
+    "category": "Built-in Facts",
+    "title": "account.balance in facts is pre-event balance (100000)",
+    "passed": true,
+    "diffs": [],
+    "ms": 135,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "MULE_ACTIVITY"
+      ],
+      "matched_rules": [
+        "R-BI"
+      ],
+      "actions": [],
+      "balance_after": 99667,
+      "facts": {
+        "account.balance": 100000,
+        "txn.hour": 22,
+        "txn.geo_is_home": false,
+        "txn.amount_pct_of_monthly_avg": 33,
+        "counterparty.is_new": false,
+        "counterparty.first_seen_days": 0,
+        "counterparty.confirmed_fraud": false,
+        "counterparty.mins_since_beneficiary_add": 2
+      },
+      "explanation": "HOLD by R-BI (MULE_ACTIVITY); facts: account.balance=100000, txn.hour=22, txn.geo_is_home=false, txn.amount_pct_of_monthly_avg=33, counterparty.is_new=false, counterparty.first_seen_days=0, counterparty.confirmed_fraud=false, counterparty.mins_since_beneficiary_add=2."
+    }
+  },
+  {
+    "id": "NT-036",
+    "category": "Built-in Facts",
+    "title": "mins_since_beneficiary_add is null when only different payee was added",
+    "passed": true,
+    "diffs": [],
+    "ms": 122,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 98667,
+      "facts": {
+        "account.balance": 99667,
+        "txn.hour": 22,
+        "txn.geo_is_home": true,
+        "txn.amount_pct_of_monthly_avg": 5,
+        "counterparty.is_new": true,
+        "counterparty.first_seen_days": null,
+        "counterparty.confirmed_fraud": false,
+        "counterparty.mins_since_beneficiary_add": null
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: account.balance=99667, txn.hour=22, txn.geo_is_home=true, txn.amount_pct_of_monthly_avg=5, counterparty.is_new=true, counterparty.first_seen_days=null, counterparty.confirmed_fraud=false, counterparty.mins_since_beneficiary_add=null."
+    }
+  },
+  {
+    "id": "NT-031",
+    "category": "Built-in Facts",
+    "title": "txn.geo_is_home is null on BILL_PAY",
+    "passed": true,
+    "diffs": [],
+    "ms": 124,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 98567,
+      "facts": {
+        "account.balance": 98667,
+        "txn.hour": 22,
+        "txn.geo_is_home": null,
+        "txn.amount_pct_of_monthly_avg": 0,
+        "counterparty.is_new": null,
+        "counterparty.first_seen_days": null,
+        "counterparty.confirmed_fraud": null,
+        "counterparty.mins_since_beneficiary_add": null
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: account.balance=98667, txn.hour=22, txn.geo_is_home=null, txn.amount_pct_of_monthly_avg=0, counterparty.is_new=null, counterparty.first_seen_days=null, counterparty.confirmed_fraud=null, counterparty.mins_since_beneficiary_add=null."
+    }
+  },
+  {
+    "id": "NT-034",
+    "category": "Built-in Facts",
+    "title": "counterparty.* built-in facts are null on BILL_PAY",
+    "passed": true,
+    "diffs": [],
+    "ms": 124,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 98567,
+      "facts": {
+        "account.balance": 98667,
+        "txn.hour": 22,
+        "txn.geo_is_home": null,
+        "txn.amount_pct_of_monthly_avg": 0,
+        "counterparty.is_new": null,
+        "counterparty.first_seen_days": null,
+        "counterparty.confirmed_fraud": null,
+        "counterparty.mins_since_beneficiary_add": null
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: account.balance=98667, txn.hour=22, txn.geo_is_home=null, txn.amount_pct_of_monthly_avg=0, counterparty.is_new=null, counterparty.first_seen_days=null, counterparty.confirmed_fraud=null, counterparty.mins_since_beneficiary_add=null."
+    }
+  },
+  {
+    "id": "NT-039",
+    "category": "Built-in Facts",
+    "title": "txn.hour at 23:59:59=23 and 03:59:59=3",
+    "passed": true,
+    "diffs": [],
+    "ms": 121,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 97567,
+      "facts": {
+        "account.balance": 98567,
+        "txn.hour": 23,
+        "txn.geo_is_home": true,
+        "txn.amount_pct_of_monthly_avg": 5,
+        "counterparty.is_new": false,
+        "counterparty.first_seen_days": 9,
+        "counterparty.confirmed_fraud": false,
+        "counterparty.mins_since_beneficiary_add": 116
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: account.balance=98567, txn.hour=23, txn.geo_is_home=true, txn.amount_pct_of_monthly_avg=5, counterparty.is_new=false, counterparty.first_seen_days=9, counterparty.confirmed_fraud=false, counterparty.mins_since_beneficiary_add=116."
+    }
+  },
+  {
+    "id": "NT-040",
+    "category": "Built-in Facts",
+    "title": "SALARY_CREDIT (Step 1) omits facts or returns {}",
+    "passed": true,
+    "diffs": [],
+    "ms": 126,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 96667,
+      "explanation": "APPROVE incoming SALARY_CREDIT of 100 Taka."
+    }
+  },
+  {
+    "id": "NT-041",
+    "category": "Features",
+    "title": "f.agents_90m counts distinct agents (3x AG-1 = 1)",
+    "passed": true,
+    "diffs": [],
+    "ms": 122,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 485000,
+      "facts": {
+        "f.agents_90m": 1,
+        "f.small_card_10m": null,
+        "f.dev_big_60m": null,
+        "f.dev_fail_30m": null,
+        "f.dev_people_60m": null,
+        "f.devices_60m": 0,
+        "f.failed_25m": 0,
+        "f.mins_since_login": null,
+        "f.mins_since_fail": null,
+        "f.mins_since_out": 80,
+        "f.cust_amt_60m": 0,
+        "f.out_new_sum_90m": 0,
+        "f.new_device": null,
+        "f.last_reset_method": null,
+        "f.mins_since_reset": null,
+        "f.mins_since_device_change": null,
+        "f.payers_60m": null
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: f.agents_90m=1, f.small_card_10m=null, f.dev_big_60m=null, f.dev_fail_30m=null, f.dev_people_60m=null, f.devices_60m=0, f.failed_25m=0, f.mins_since_login=null, f.mins_since_fail=null, f.mins_since_out=80, f.cust_amt_60m=0, f.out_new_sum_90m=0, f.new_device=null, f.last_reset_method=null, f.mins_since_reset=null, f.mins_since_device_change=null, f.payers_60m=null."
+    }
+  },
+  {
+    "id": "NT-046",
+    "category": "Features",
+    "title": "f.small_card_10m includes 100 and excludes 101 & current event",
+    "passed": true,
+    "diffs": [],
+    "ms": 128,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 484749,
+      "facts": {
+        "f.agents_90m": 1,
+        "f.small_card_10m": 1,
+        "f.dev_big_60m": null,
+        "f.dev_fail_30m": null,
+        "f.dev_people_60m": null,
+        "f.devices_60m": 0,
+        "f.failed_25m": 0,
+        "f.mins_since_login": null,
+        "f.mins_since_fail": null,
+        "f.mins_since_out": 1,
+        "f.cust_amt_60m": 0,
+        "f.out_new_sum_90m": 0,
+        "f.new_device": null,
+        "f.last_reset_method": null,
+        "f.mins_since_reset": null,
+        "f.mins_since_device_change": null,
+        "f.payers_60m": null
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: f.agents_90m=1, f.small_card_10m=1, f.dev_big_60m=null, f.dev_fail_30m=null, f.dev_people_60m=null, f.devices_60m=0, f.failed_25m=0, f.mins_since_login=null, f.mins_since_fail=null, f.mins_since_out=1, f.cust_amt_60m=0, f.out_new_sum_90m=0, f.new_device=null, f.last_reset_method=null, f.mins_since_reset=null, f.mins_since_device_change=null, f.payers_60m=null."
+    }
+  },
+  {
+    "id": "NT-042",
+    "category": "Features",
+    "title": "f.agents_90m is keyed by account_id (present on TRANSFER = 1 from earlier MFS)",
+    "passed": true,
+    "diffs": [],
+    "ms": 125,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 464250,
+      "facts": {
+        "f.agents_90m": 1,
+        "f.small_card_10m": null,
+        "f.dev_big_60m": 1,
+        "f.dev_fail_30m": 0,
+        "f.dev_people_60m": 1,
+        "f.devices_60m": 1,
+        "f.failed_25m": 1,
+        "f.mins_since_login": 8,
+        "f.mins_since_fail": 9,
+        "f.mins_since_out": 2,
+        "f.cust_amt_60m": 19999,
+        "f.out_new_sum_90m": 10000,
+        "f.new_device": "D-3",
+        "f.last_reset_method": "EMAIL_LINK",
+        "f.mins_since_reset": 6,
+        "f.mins_since_device_change": 4,
+        "f.payers_60m": 1
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: f.agents_90m=1, f.small_card_10m=null, f.dev_big_60m=1, f.dev_fail_30m=0, f.dev_people_60m=1, f.devices_60m=1, f.failed_25m=1, f.mins_since_login=8, f.mins_since_fail=9, f.mins_since_out=2, f.cust_amt_60m=19999, f.out_new_sum_90m=10000, f.new_device=D-3, f.last_reset_method=EMAIL_LINK, f.mins_since_reset=6, f.mins_since_device_change=4, f.payers_60m=1."
+    }
+  },
+  {
+    "id": "NT-043",
+    "category": "Features",
+    "title": "f.payers_60m counts 1 distinct sender A-1 despite 2 transfers",
+    "passed": true,
+    "diffs": [],
+    "ms": 125,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 464250,
+      "facts": {
+        "f.agents_90m": 1,
+        "f.small_card_10m": null,
+        "f.dev_big_60m": 1,
+        "f.dev_fail_30m": 0,
+        "f.dev_people_60m": 1,
+        "f.devices_60m": 1,
+        "f.failed_25m": 1,
+        "f.mins_since_login": 8,
+        "f.mins_since_fail": 9,
+        "f.mins_since_out": 2,
+        "f.cust_amt_60m": 19999,
+        "f.out_new_sum_90m": 10000,
+        "f.new_device": "D-3",
+        "f.last_reset_method": "EMAIL_LINK",
+        "f.mins_since_reset": 6,
+        "f.mins_since_device_change": 4,
+        "f.payers_60m": 1
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: f.agents_90m=1, f.small_card_10m=null, f.dev_big_60m=1, f.dev_fail_30m=0, f.dev_people_60m=1, f.devices_60m=1, f.failed_25m=1, f.mins_since_login=8, f.mins_since_fail=9, f.mins_since_out=2, f.cust_amt_60m=19999, f.out_new_sum_90m=10000, f.new_device=D-3, f.last_reset_method=EMAIL_LINK, f.mins_since_reset=6, f.mins_since_device_change=4, f.payers_60m=1."
+    }
+  },
+  {
+    "id": "NT-044",
+    "category": "Features",
+    "title": "f.cust_amt_60m sums only TRANSFER+LOGIN (9999+10000=19999), skips MFS/CARD",
+    "passed": true,
+    "diffs": [],
+    "ms": 125,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 464250,
+      "facts": {
+        "f.agents_90m": 1,
+        "f.small_card_10m": null,
+        "f.dev_big_60m": 1,
+        "f.dev_fail_30m": 0,
+        "f.dev_people_60m": 1,
+        "f.devices_60m": 1,
+        "f.failed_25m": 1,
+        "f.mins_since_login": 8,
+        "f.mins_since_fail": 9,
+        "f.mins_since_out": 2,
+        "f.cust_amt_60m": 19999,
+        "f.out_new_sum_90m": 10000,
+        "f.new_device": "D-3",
+        "f.last_reset_method": "EMAIL_LINK",
+        "f.mins_since_reset": 6,
+        "f.mins_since_device_change": 4,
+        "f.payers_60m": 1
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: f.agents_90m=1, f.small_card_10m=null, f.dev_big_60m=1, f.dev_fail_30m=0, f.dev_people_60m=1, f.devices_60m=1, f.failed_25m=1, f.mins_since_login=8, f.mins_since_fail=9, f.mins_since_out=2, f.cust_amt_60m=19999, f.out_new_sum_90m=10000, f.new_device=D-3, f.last_reset_method=EMAIL_LINK, f.mins_since_reset=6, f.mins_since_device_change=4, f.payers_60m=1."
+    }
+  },
+  {
+    "id": "NT-045",
+    "category": "Features",
+    "title": "f.dev_big_60m includes 10000 and excludes 9999 -> 1",
+    "passed": true,
+    "diffs": [],
+    "ms": 125,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 464250,
+      "facts": {
+        "f.agents_90m": 1,
+        "f.small_card_10m": null,
+        "f.dev_big_60m": 1,
+        "f.dev_fail_30m": 0,
+        "f.dev_people_60m": 1,
+        "f.devices_60m": 1,
+        "f.failed_25m": 1,
+        "f.mins_since_login": 8,
+        "f.mins_since_fail": 9,
+        "f.mins_since_out": 2,
+        "f.cust_amt_60m": 19999,
+        "f.out_new_sum_90m": 10000,
+        "f.new_device": "D-3",
+        "f.last_reset_method": "EMAIL_LINK",
+        "f.mins_since_reset": 6,
+        "f.mins_since_device_change": 4,
+        "f.payers_60m": 1
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: f.agents_90m=1, f.small_card_10m=null, f.dev_big_60m=1, f.dev_fail_30m=0, f.dev_people_60m=1, f.devices_60m=1, f.failed_25m=1, f.mins_since_login=8, f.mins_since_fail=9, f.mins_since_out=2, f.cust_amt_60m=19999, f.out_new_sum_90m=10000, f.new_device=D-3, f.last_reset_method=EMAIL_LINK, f.mins_since_reset=6, f.mins_since_device_change=4, f.payers_60m=1."
+    }
+  },
+  {
+    "id": "NT-047",
+    "category": "Features",
+    "title": "f.dev_fail_30m on D-3 is 0 (fail was on D-1)",
+    "passed": true,
+    "diffs": [],
+    "ms": 125,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 464250,
+      "facts": {
+        "f.agents_90m": 1,
+        "f.small_card_10m": null,
+        "f.dev_big_60m": 1,
+        "f.dev_fail_30m": 0,
+        "f.dev_people_60m": 1,
+        "f.devices_60m": 1,
+        "f.failed_25m": 1,
+        "f.mins_since_login": 8,
+        "f.mins_since_fail": 9,
+        "f.mins_since_out": 2,
+        "f.cust_amt_60m": 19999,
+        "f.out_new_sum_90m": 10000,
+        "f.new_device": "D-3",
+        "f.last_reset_method": "EMAIL_LINK",
+        "f.mins_since_reset": 6,
+        "f.mins_since_device_change": 4,
+        "f.payers_60m": 1
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: f.agents_90m=1, f.small_card_10m=null, f.dev_big_60m=1, f.dev_fail_30m=0, f.dev_people_60m=1, f.devices_60m=1, f.failed_25m=1, f.mins_since_login=8, f.mins_since_fail=9, f.mins_since_out=2, f.cust_amt_60m=19999, f.out_new_sum_90m=10000, f.new_device=D-3, f.last_reset_method=EMAIL_LINK, f.mins_since_reset=6, f.mins_since_device_change=4, f.payers_60m=1."
+    }
+  },
+  {
+    "id": "NT-048",
+    "category": "Features",
+    "title": "f.dev_people_60m on D-3 is 1 (C-1 only; PASSWORD_RESET excluded)",
+    "passed": true,
+    "diffs": [],
+    "ms": 125,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 464250,
+      "facts": {
+        "f.agents_90m": 1,
+        "f.small_card_10m": null,
+        "f.dev_big_60m": 1,
+        "f.dev_fail_30m": 0,
+        "f.dev_people_60m": 1,
+        "f.devices_60m": 1,
+        "f.failed_25m": 1,
+        "f.mins_since_login": 8,
+        "f.mins_since_fail": 9,
+        "f.mins_since_out": 2,
+        "f.cust_amt_60m": 19999,
+        "f.out_new_sum_90m": 10000,
+        "f.new_device": "D-3",
+        "f.last_reset_method": "EMAIL_LINK",
+        "f.mins_since_reset": 6,
+        "f.mins_since_device_change": 4,
+        "f.payers_60m": 1
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: f.agents_90m=1, f.small_card_10m=null, f.dev_big_60m=1, f.dev_fail_30m=0, f.dev_people_60m=1, f.devices_60m=1, f.failed_25m=1, f.mins_since_login=8, f.mins_since_fail=9, f.mins_since_out=2, f.cust_amt_60m=19999, f.out_new_sum_90m=10000, f.new_device=D-3, f.last_reset_method=EMAIL_LINK, f.mins_since_reset=6, f.mins_since_device_change=4, f.payers_60m=1."
+    }
+  },
+  {
+    "id": "NT-049",
+    "category": "Features",
+    "title": "f.devices_60m counts only LOGIN devices (D-1 only = 1, ignores TRANSFER D-3)",
+    "passed": true,
+    "diffs": [],
+    "ms": 125,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 464250,
+      "facts": {
+        "f.agents_90m": 1,
+        "f.small_card_10m": null,
+        "f.dev_big_60m": 1,
+        "f.dev_fail_30m": 0,
+        "f.dev_people_60m": 1,
+        "f.devices_60m": 1,
+        "f.failed_25m": 1,
+        "f.mins_since_login": 8,
+        "f.mins_since_fail": 9,
+        "f.mins_since_out": 2,
+        "f.cust_amt_60m": 19999,
+        "f.out_new_sum_90m": 10000,
+        "f.new_device": "D-3",
+        "f.last_reset_method": "EMAIL_LINK",
+        "f.mins_since_reset": 6,
+        "f.mins_since_device_change": 4,
+        "f.payers_60m": 1
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: f.agents_90m=1, f.small_card_10m=null, f.dev_big_60m=1, f.dev_fail_30m=0, f.dev_people_60m=1, f.devices_60m=1, f.failed_25m=1, f.mins_since_login=8, f.mins_since_fail=9, f.mins_since_out=2, f.cust_amt_60m=19999, f.out_new_sum_90m=10000, f.new_device=D-3, f.last_reset_method=EMAIL_LINK, f.mins_since_reset=6, f.mins_since_device_change=4, f.payers_60m=1."
+    }
+  },
+  {
+    "id": "NT-050",
+    "category": "Features",
+    "title": "f.failed_25m ignores success=true login -> 1",
+    "passed": true,
+    "diffs": [],
+    "ms": 125,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 464250,
+      "facts": {
+        "f.agents_90m": 1,
+        "f.small_card_10m": null,
+        "f.dev_big_60m": 1,
+        "f.dev_fail_30m": 0,
+        "f.dev_people_60m": 1,
+        "f.devices_60m": 1,
+        "f.failed_25m": 1,
+        "f.mins_since_login": 8,
+        "f.mins_since_fail": 9,
+        "f.mins_since_out": 2,
+        "f.cust_amt_60m": 19999,
+        "f.out_new_sum_90m": 10000,
+        "f.new_device": "D-3",
+        "f.last_reset_method": "EMAIL_LINK",
+        "f.mins_since_reset": 6,
+        "f.mins_since_device_change": 4,
+        "f.payers_60m": 1
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: f.agents_90m=1, f.small_card_10m=null, f.dev_big_60m=1, f.dev_fail_30m=0, f.dev_people_60m=1, f.devices_60m=1, f.failed_25m=1, f.mins_since_login=8, f.mins_since_fail=9, f.mins_since_out=2, f.cust_amt_60m=19999, f.out_new_sum_90m=10000, f.new_device=D-3, f.last_reset_method=EMAIL_LINK, f.mins_since_reset=6, f.mins_since_device_change=4, f.payers_60m=1."
+    }
+  },
+  {
+    "id": "NT-051",
+    "category": "Features",
+    "title": "f.mins_since_fail (9m) not reset by success login (8m)",
+    "passed": true,
+    "diffs": [],
+    "ms": 125,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 464250,
+      "facts": {
+        "f.agents_90m": 1,
+        "f.small_card_10m": null,
+        "f.dev_big_60m": 1,
+        "f.dev_fail_30m": 0,
+        "f.dev_people_60m": 1,
+        "f.devices_60m": 1,
+        "f.failed_25m": 1,
+        "f.mins_since_login": 8,
+        "f.mins_since_fail": 9,
+        "f.mins_since_out": 2,
+        "f.cust_amt_60m": 19999,
+        "f.out_new_sum_90m": 10000,
+        "f.new_device": "D-3",
+        "f.last_reset_method": "EMAIL_LINK",
+        "f.mins_since_reset": 6,
+        "f.mins_since_device_change": 4,
+        "f.payers_60m": 1
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: f.agents_90m=1, f.small_card_10m=null, f.dev_big_60m=1, f.dev_fail_30m=0, f.dev_people_60m=1, f.devices_60m=1, f.failed_25m=1, f.mins_since_login=8, f.mins_since_fail=9, f.mins_since_out=2, f.cust_amt_60m=19999, f.out_new_sum_90m=10000, f.new_device=D-3, f.last_reset_method=EMAIL_LINK, f.mins_since_reset=6, f.mins_since_device_change=4, f.payers_60m=1."
+    }
+  },
+  {
+    "id": "NT-052",
+    "category": "Features",
+    "title": "f.mins_since_out (2m) tracks latest outgoing payment",
+    "passed": true,
+    "diffs": [],
+    "ms": 125,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 464250,
+      "facts": {
+        "f.agents_90m": 1,
+        "f.small_card_10m": null,
+        "f.dev_big_60m": 1,
+        "f.dev_fail_30m": 0,
+        "f.dev_people_60m": 1,
+        "f.devices_60m": 1,
+        "f.failed_25m": 1,
+        "f.mins_since_login": 8,
+        "f.mins_since_fail": 9,
+        "f.mins_since_out": 2,
+        "f.cust_amt_60m": 19999,
+        "f.out_new_sum_90m": 10000,
+        "f.new_device": "D-3",
+        "f.last_reset_method": "EMAIL_LINK",
+        "f.mins_since_reset": 6,
+        "f.mins_since_device_change": 4,
+        "f.payers_60m": 1
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: f.agents_90m=1, f.small_card_10m=null, f.dev_big_60m=1, f.dev_fail_30m=0, f.dev_people_60m=1, f.devices_60m=1, f.failed_25m=1, f.mins_since_login=8, f.mins_since_fail=9, f.mins_since_out=2, f.cust_amt_60m=19999, f.out_new_sum_90m=10000, f.new_device=D-3, f.last_reset_method=EMAIL_LINK, f.mins_since_reset=6, f.mins_since_device_change=4, f.payers_60m=1."
+    }
+  },
+  {
+    "id": "NT-053",
+    "category": "Features",
+    "title": "f.out_new_sum_90m sums only first_seen:null transfers (10000, skips 9999)",
+    "passed": true,
+    "diffs": [],
+    "ms": 125,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 464250,
+      "facts": {
+        "f.agents_90m": 1,
+        "f.small_card_10m": null,
+        "f.dev_big_60m": 1,
+        "f.dev_fail_30m": 0,
+        "f.dev_people_60m": 1,
+        "f.devices_60m": 1,
+        "f.failed_25m": 1,
+        "f.mins_since_login": 8,
+        "f.mins_since_fail": 9,
+        "f.mins_since_out": 2,
+        "f.cust_amt_60m": 19999,
+        "f.out_new_sum_90m": 10000,
+        "f.new_device": "D-3",
+        "f.last_reset_method": "EMAIL_LINK",
+        "f.mins_since_reset": 6,
+        "f.mins_since_device_change": 4,
+        "f.payers_60m": 1
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: f.agents_90m=1, f.small_card_10m=null, f.dev_big_60m=1, f.dev_fail_30m=0, f.dev_people_60m=1, f.devices_60m=1, f.failed_25m=1, f.mins_since_login=8, f.mins_since_fail=9, f.mins_since_out=2, f.cust_amt_60m=19999, f.out_new_sum_90m=10000, f.new_device=D-3, f.last_reset_method=EMAIL_LINK, f.mins_since_reset=6, f.mins_since_device_change=4, f.payers_60m=1."
+    }
+  },
+  {
+    "id": "NT-054",
+    "category": "Features",
+    "title": "f.new_device & f.mins_since_device_change use latest DEVICE_CHANGE (D-3, 4m)",
+    "passed": true,
+    "diffs": [],
+    "ms": 125,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 464250,
+      "facts": {
+        "f.agents_90m": 1,
+        "f.small_card_10m": null,
+        "f.dev_big_60m": 1,
+        "f.dev_fail_30m": 0,
+        "f.dev_people_60m": 1,
+        "f.devices_60m": 1,
+        "f.failed_25m": 1,
+        "f.mins_since_login": 8,
+        "f.mins_since_fail": 9,
+        "f.mins_since_out": 2,
+        "f.cust_amt_60m": 19999,
+        "f.out_new_sum_90m": 10000,
+        "f.new_device": "D-3",
+        "f.last_reset_method": "EMAIL_LINK",
+        "f.mins_since_reset": 6,
+        "f.mins_since_device_change": 4,
+        "f.payers_60m": 1
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: f.agents_90m=1, f.small_card_10m=null, f.dev_big_60m=1, f.dev_fail_30m=0, f.dev_people_60m=1, f.devices_60m=1, f.failed_25m=1, f.mins_since_login=8, f.mins_since_fail=9, f.mins_since_out=2, f.cust_amt_60m=19999, f.out_new_sum_90m=10000, f.new_device=D-3, f.last_reset_method=EMAIL_LINK, f.mins_since_reset=6, f.mins_since_device_change=4, f.payers_60m=1."
+    }
+  },
+  {
+    "id": "NT-055",
+    "category": "Features",
+    "title": "f.last_reset_method & f.mins_since_reset use latest PASSWORD_RESET (EMAIL_LINK, 6m)",
+    "passed": true,
+    "diffs": [],
+    "ms": 125,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 464250,
+      "facts": {
+        "f.agents_90m": 1,
+        "f.small_card_10m": null,
+        "f.dev_big_60m": 1,
+        "f.dev_fail_30m": 0,
+        "f.dev_people_60m": 1,
+        "f.devices_60m": 1,
+        "f.failed_25m": 1,
+        "f.mins_since_login": 8,
+        "f.mins_since_fail": 9,
+        "f.mins_since_out": 2,
+        "f.cust_amt_60m": 19999,
+        "f.out_new_sum_90m": 10000,
+        "f.new_device": "D-3",
+        "f.last_reset_method": "EMAIL_LINK",
+        "f.mins_since_reset": 6,
+        "f.mins_since_device_change": 4,
+        "f.payers_60m": 1
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: f.agents_90m=1, f.small_card_10m=null, f.dev_big_60m=1, f.dev_fail_30m=0, f.dev_people_60m=1, f.devices_60m=1, f.failed_25m=1, f.mins_since_login=8, f.mins_since_fail=9, f.mins_since_out=2, f.cust_amt_60m=19999, f.out_new_sum_90m=10000, f.new_device=D-3, f.last_reset_method=EMAIL_LINK, f.mins_since_reset=6, f.mins_since_device_change=4, f.payers_60m=1."
+    }
+  },
+  {
+    "id": "NT-056",
+    "category": "Ruleset Lifecycle",
+    "title": "New rule after RULES_UPDATE sees pre-update MFS_CASHOUT (f.cashouts_10m=1)",
+    "passed": true,
+    "diffs": [],
+    "ms": 126,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "DECLINE",
+      "reason_codes": [
+        "ACCOUNT_TAKEOVER",
+        "MULE_ACTIVITY"
+      ],
+      "matched_rules": [
+        "R-10",
+        "R-2"
+      ],
+      "actions": [
+        {
+          "type": "FREEZE",
+          "account_id": "A-1"
+        }
+      ],
+      "balance_after": 99000,
+      "facts": {
+        "f.cashouts_10m": 1
+      },
+      "explanation": "DECLINE by R-10, R-2 (ACCOUNT_TAKEOVER, MULE_ACTIVITY); facts: f.cashouts_10m=1."
+    }
+  },
+  {
+    "id": "NT-060",
+    "category": "Ruleset Lifecycle",
+    "title": "JSON rule ordering ignored; priority 20 evaluated properly",
+    "passed": true,
+    "diffs": [],
+    "ms": 126,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "DECLINE",
+      "reason_codes": [
+        "ACCOUNT_TAKEOVER",
+        "MULE_ACTIVITY"
+      ],
+      "matched_rules": [
+        "R-10",
+        "R-2"
+      ],
+      "actions": [
+        {
+          "type": "FREEZE",
+          "account_id": "A-1"
+        }
+      ],
+      "balance_after": 99000,
+      "facts": {
+        "f.cashouts_10m": 1
+      },
+      "explanation": "DECLINE by R-10, R-2 (ACCOUNT_TAKEOVER, MULE_ACTIVITY); facts: f.cashouts_10m=1."
+    }
+  },
+  {
+    "id": "NT-061",
+    "category": "Ruleset Lifecycle",
+    "title": "ASCII code-point tie-break puts \"R-10\" before \"R-2\"",
+    "passed": true,
+    "diffs": [],
+    "ms": 126,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "DECLINE",
+      "reason_codes": [
+        "ACCOUNT_TAKEOVER",
+        "MULE_ACTIVITY"
+      ],
+      "matched_rules": [
+        "R-10",
+        "R-2"
+      ],
+      "actions": [
+        {
+          "type": "FREEZE",
+          "account_id": "A-1"
+        }
+      ],
+      "balance_after": 99000,
+      "facts": {
+        "f.cashouts_10m": 1
+      },
+      "explanation": "DECLINE by R-10, R-2 (ACCOUNT_TAKEOVER, MULE_ACTIVITY); facts: f.cashouts_10m=1."
+    }
+  },
+  {
+    "id": "NT-058",
+    "category": "Ruleset Lifecycle",
+    "title": "Disabled rule R-DISABLED excluded from matched_rules and facts",
+    "passed": true,
+    "diffs": [],
+    "ms": 126,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "DECLINE",
+      "reason_codes": [
+        "ACCOUNT_TAKEOVER",
+        "MULE_ACTIVITY"
+      ],
+      "matched_rules": [
+        "R-10",
+        "R-2"
+      ],
+      "actions": [
+        {
+          "type": "FREEZE",
+          "account_id": "A-1"
+        }
+      ],
+      "balance_after": 99000,
+      "facts": {
+        "f.cashouts_10m": 1
+      },
+      "explanation": "DECLINE by R-10, R-2 (ACCOUNT_TAKEOVER, MULE_ACTIVITY); facts: f.cashouts_10m=1."
+    }
+  },
+  {
+    "id": "NT-063",
+    "category": "Ruleset Lifecycle",
+    "title": "FREEZE triggers when any matched DECLINE rule (R-2) has freeze:true",
+    "passed": true,
+    "diffs": [],
+    "ms": 126,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "DECLINE",
+      "reason_codes": [
+        "ACCOUNT_TAKEOVER",
+        "MULE_ACTIVITY"
+      ],
+      "matched_rules": [
+        "R-10",
+        "R-2"
+      ],
+      "actions": [
+        {
+          "type": "FREEZE",
+          "account_id": "A-1"
+        }
+      ],
+      "balance_after": 99000,
+      "facts": {
+        "f.cashouts_10m": 1
+      },
+      "explanation": "DECLINE by R-10, R-2 (ACCOUNT_TAKEOVER, MULE_ACTIVITY); facts: f.cashouts_10m=1."
+    }
+  },
+  {
+    "id": "NT-064",
+    "category": "Ruleset Lifecycle",
+    "title": "HOLD + APPROVE -> HOLD (then Step 5 converts to HOLD_CAPACITY_EXCEEDED because cap=0)",
+    "passed": true,
+    "diffs": [],
+    "ms": 123,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "HOLD_CAPACITY_EXCEEDED"
+      ],
+      "matched_rules": [
+        "R-HOLD",
+        "R-APP"
+      ],
+      "actions": [],
+      "balance_after": 99000,
+      "facts": {},
+      "explanation": "APPROVE by R-HOLD, R-APP (HOLD_CAPACITY_EXCEEDED)."
+    }
+  },
+  {
+    "id": "NT-065",
+    "category": "Ruleset Lifecycle",
+    "title": "Unmatched DECLINE+freeze rule does not freeze account",
+    "passed": true,
+    "diffs": [],
+    "ms": 123,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "HOLD_CAPACITY_EXCEEDED"
+      ],
+      "matched_rules": [
+        "R-HOLD",
+        "R-APP"
+      ],
+      "actions": [],
+      "balance_after": 99000,
+      "facts": {},
+      "explanation": "APPROVE by R-HOLD, R-APP (HOLD_CAPACITY_EXCEEDED)."
+    }
+  },
+  {
+    "id": "NT-057",
+    "category": "Ruleset Lifecycle",
+    "title": "RULES_UPDATE changes default to HOLD with empty rules[]",
+    "passed": true,
+    "diffs": [],
+    "ms": 120,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "HOLD_CAPACITY_EXCEEDED"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 98500,
+      "facts": {},
+      "explanation": "APPROVE by default/pipeline (HOLD_CAPACITY_EXCEEDED)."
+    }
+  },
+  {
+    "id": "NT-062",
+    "category": "Ruleset Lifecycle",
+    "title": "hold_capacity_per_hour=0 turns default HOLD into APPROVE HOLD_CAPACITY_EXCEEDED",
+    "passed": true,
+    "diffs": [],
+    "ms": 120,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "HOLD_CAPACITY_EXCEEDED"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 98500,
+      "facts": {},
+      "explanation": "APPROVE by default/pipeline (HOLD_CAPACITY_EXCEEDED)."
+    }
+  },
+  {
+    "id": "NT-059",
+    "category": "Ruleset Lifecycle",
+    "title": "Open HOLD survives RULES_UPDATE and is released by ANALYST_VERDICT FRAUD",
+    "passed": true,
+    "diffs": [],
+    "ms": 131,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 1000,
+      "facts": {},
+      "explanation": "APPROVE by default/pipeline (NONE)."
+    }
+  },
+  {
+    "id": "NT-066",
+    "category": "Ledger & Verdicts",
+    "title": "Approved INTERNAL transfer immediately credits receiver A-2 (1000+1000-1500=500)",
+    "passed": true,
+    "diffs": [],
+    "ms": 122,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 500,
+      "facts": {},
+      "explanation": "APPROVE by default/pipeline (NONE)."
+    }
+  },
+  {
+    "id": "NT-067",
+    "category": "Ledger & Verdicts",
+    "title": "Declined INTERNAL transfer does not credit receiver A-2 (INSUFFICIENT_FUNDS)",
+    "passed": true,
+    "diffs": [],
+    "ms": 126,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "DECLINE",
+      "reason_codes": [
+        "INSUFFICIENT_FUNDS"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 500,
+      "explanation": "DECLINE by pipeline (INSUFFICIENT_FUNDS); balance 500 < amount 600."
+    }
+  },
+  {
+    "id": "NT-068",
+    "category": "Ledger & Verdicts",
+    "title": "Held INTERNAL + FRAUD verdict does not credit A-2",
+    "passed": true,
+    "diffs": [],
+    "ms": 125,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "DECLINE",
+      "reason_codes": [
+        "INSUFFICIENT_FUNDS"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 500,
+      "explanation": "DECLINE by pipeline (INSUFFICIENT_FUNDS); balance 500 < amount 600."
+    }
+  },
+  {
+    "id": "NT-069",
+    "category": "Ledger & Verdicts",
+    "title": "INTERNAL HOLD converted to APPROVE (HOLD_CAPACITY_EXCEEDED) credits A-2 immediately",
+    "passed": true,
+    "diffs": [],
+    "ms": 126,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "HOLD_CAPACITY_EXCEEDED"
+      ],
+      "matched_rules": [
+        "R-HOLD-2K"
+      ],
+      "actions": [],
+      "balance_after": 7000,
+      "facts": {},
+      "explanation": "APPROVE by R-HOLD-2K (HOLD_CAPACITY_EXCEEDED)."
+    }
+  },
+  {
+    "id": "NT-070",
+    "category": "Ledger & Verdicts",
+    "title": "Self-transfer INTERNAL A-1 -> A-1 nets zero change (7000 -> 7000)",
+    "passed": true,
+    "diffs": [],
+    "ms": 135,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 7000,
+      "facts": {},
+      "explanation": "APPROVE by default/pipeline (NONE)."
+    }
+  },
+  {
+    "id": "NT-071",
+    "category": "Ledger & Verdicts",
+    "title": "FRAUD verdict on DECLINED transfer still sets counterparty.confirmed_fraud=true",
+    "passed": true,
+    "diffs": [],
+    "ms": 119,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "DECLINE",
+      "reason_codes": [
+        "MULE_ACTIVITY"
+      ],
+      "matched_rules": [
+        "R-CF"
+      ],
+      "actions": [],
+      "balance_after": 5000,
+      "facts": {
+        "counterparty.confirmed_fraud": true
+      },
+      "explanation": "DECLINE by R-CF (MULE_ACTIVITY); facts: counterparty.confirmed_fraud=true."
+    }
+  },
+  {
+    "id": "NT-073",
+    "category": "Ledger & Verdicts",
+    "title": "Exact zero balance after HOLD -> INSUFFICIENT_FUNDS -> FRAUD release restores 5000",
+    "passed": true,
+    "diffs": [],
+    "ms": 134,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "CARD_TESTING"
+      ],
+      "matched_rules": [
+        "R-HOLD"
+      ],
+      "actions": [],
+      "balance_after": 0,
+      "facts": {
+        "counterparty.confirmed_fraud": false
+      },
+      "explanation": "HOLD by R-HOLD (CARD_TESTING); facts: counterparty.confirmed_fraud=false."
+    }
+  },
+  {
+    "id": "NT-074",
+    "category": "Ledger & Verdicts",
+    "title": "REMITTANCE_IN restores balance from 4900 -> 5000 (after 5000 failed INSUFFICIENT_FUNDS)",
+    "passed": true,
+    "diffs": [],
+    "ms": 164,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 5000,
+      "explanation": "APPROVE incoming REMITTANCE_IN of 100 Taka."
+    }
+  },
+  {
+    "id": "NT-072",
+    "category": "Ledger & Verdicts",
+    "title": "LEGIT followed by FRAUD on same hold: no refund (bal stays 0 -> INSUFFICIENT_FUNDS)",
+    "passed": true,
+    "diffs": [],
+    "ms": 124,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "DECLINE",
+      "reason_codes": [
+        "INSUFFICIENT_FUNDS"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 0,
+      "explanation": "DECLINE by pipeline (INSUFFICIENT_FUNDS); balance 0 < amount 100."
+    }
+  },
+  {
+    "id": "NT-075",
+    "category": "Ledger & Verdicts",
+    "title": "Step 2 ACCOUNT_FROZEN takes precedence over Step 3 INSUFFICIENT_FUNDS",
+    "passed": true,
+    "diffs": [],
+    "ms": 131,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "DECLINE",
+      "reason_codes": [
+        "ACCOUNT_FROZEN"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 1000,
+      "explanation": "DECLINE by pipeline (ACCOUNT_FROZEN); account A-1 is frozen."
+    }
+  },
+  {
+    "id": "NT-076",
+    "category": "Out-of-Order",
+    "title": "Inverted received_at ignored; seq order strictly preserved",
+    "passed": true,
+    "diffs": [],
+    "ms": 124,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 98000,
+      "facts": {},
+      "explanation": "APPROVE by default/pipeline (NONE)."
+    }
+  },
+  {
+    "id": "NT-077",
+    "category": "Out-of-Order",
+    "title": "OOO [3(TRANSFER 5000), 2(SALARY_CREDIT 5000)] on 0 balance -> APPROVE",
+    "passed": true,
+    "diffs": [],
+    "ms": 179,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 0,
+      "facts": {},
+      "explanation": "APPROVE by default/pipeline (NONE)."
+    }
+  },
+  {
+    "id": "NT-078",
+    "category": "Out-of-Order",
+    "title": "OOO [3(TRANSFER), 2(FREEZE)] -> seq 3 sees ACCOUNT_FROZEN",
+    "passed": true,
+    "diffs": [],
+    "ms": 166,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "DECLINE",
+      "reason_codes": [
+        "ACCOUNT_FROZEN"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 100000,
+      "explanation": "DECLINE by pipeline (ACCOUNT_FROZEN); account A-1 is frozen."
+    }
+  },
+  {
+    "id": "NT-079",
+    "category": "Out-of-Order",
+    "title": "OOO [3(TRANSFER), 2(RULES_UPDATE)] -> seq 3 uses new ruleset",
+    "passed": true,
+    "diffs": [],
+    "ms": 176,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "CARD_TESTING"
+      ],
+      "matched_rules": [
+        "R-NEW"
+      ],
+      "actions": [],
+      "balance_after": 99900,
+      "facts": {},
+      "explanation": "HOLD by R-NEW (CARD_TESTING)."
+    }
+  },
+  {
+    "id": "NT-080",
+    "category": "Out-of-Order",
+    "title": "OOO [4(TRANSFER), 3(FRAUD verdict)] -> seq 4 sees confirmed_fraud=true",
+    "passed": true,
+    "diffs": [],
+    "ms": 187,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "DECLINE",
+      "reason_codes": [
+        "MULE_ACTIVITY"
+      ],
+      "matched_rules": [
+        "R-CF"
+      ],
+      "actions": [],
+      "balance_after": 99000,
+      "facts": {
+        "counterparty.confirmed_fraud": true
+      },
+      "explanation": "DECLINE by R-CF (MULE_ACTIVITY); facts: counterparty.confirmed_fraud=true."
+    }
+  },
+  {
+    "id": "NT-081",
+    "category": "Out-of-Order",
+    "title": "Dropped seq 2 -> seq 3 proceeds after gap_timeout_ms",
+    "passed": true,
+    "diffs": [],
+    "ms": 1623,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 99000,
+      "facts": {},
+      "explanation": "APPROVE by default/pipeline (NONE)."
+    }
+  },
+  {
+    "id": "NT-082",
+    "category": "Out-of-Order",
+    "title": "ANALYST_VERDICT referencing dropped seq 2 is a safe no-op ACK",
+    "passed": true,
+    "diffs": [],
+    "ms": 140,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "ACK",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": []
+    }
+  },
+  {
+    "id": "NT-083",
+    "category": "Out-of-Order",
+    "title": "Late dropped seq 2 (>4s) with arbitrary payload -> 409 STALE_SEQ",
+    "passed": true,
+    "diffs": [],
+    "ms": 351,
+    "actualStatus": 409,
+    "actualBody": {
+      "error": "STALE_SEQ"
+    }
+  },
+  {
+    "id": "NT-084",
+    "category": "Out-of-Order",
+    "title": "OOO [4(SESSION_END), 3(TRANSFER)] waits cleanly and ACKs SESSION_END",
+    "passed": true,
+    "diffs": [],
+    "ms": 265,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "ACK",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": []
+    }
+  },
+  {
+    "id": "NT-085",
+    "category": "Out-of-Order",
+    "title": "Concurrent duplicate of seq 3 returns identical balance_after=97000",
+    "passed": true,
+    "diffs": [],
+    "ms": 223,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 97000,
+      "facts": {},
+      "explanation": "APPROVE by default/pipeline (NONE)."
+    }
+  },
+  {
+    "id": "NT-086",
+    "category": "Idempotency",
+    "title": "Duplicate SESSION_START (seq 1) returns 200 ACK without resetting state",
+    "passed": true,
+    "diffs": [],
+    "ms": 137,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "ACK",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": []
+    }
+  },
+  {
+    "id": "NT-087",
+    "category": "Idempotency",
+    "title": "Modified SESSION_START at seq 1 -> 409 PAYLOAD_MISMATCH",
+    "passed": true,
+    "diffs": [],
+    "ms": 140,
+    "actualStatus": 409,
+    "actualBody": {
+      "error": "PAYLOAD_MISMATCH"
+    }
+  },
+  {
+    "id": "NT-092",
+    "category": "Idempotency",
+    "title": "Duplicate SALARY_CREDIT returns cached 60000 without double-crediting",
+    "passed": true,
+    "diffs": [],
+    "ms": 141,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 60000,
+      "explanation": "APPROVE incoming SALARY_CREDIT of 10000 Taka."
+    }
+  },
+  {
+    "id": "NT-088",
+    "category": "Idempotency",
+    "title": "Duplicate of HOLD seq 3 after ANALYST_VERDICT returns original HOLD",
+    "passed": true,
+    "diffs": [],
+    "ms": 124,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "CARD_TESTING"
+      ],
+      "matched_rules": [
+        "R-H"
+      ],
+      "actions": [],
+      "balance_after": 59000,
+      "facts": {},
+      "explanation": "HOLD by R-H (CARD_TESTING)."
+    }
+  },
+  {
+    "id": "NT-090",
+    "category": "Idempotency",
+    "title": "Duplicate of HOLD_CAPACITY_EXCEEDED after hour rollover returns cached APPROVE",
+    "passed": true,
+    "diffs": [],
+    "ms": 130,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "HOLD_CAPACITY_EXCEEDED"
+      ],
+      "matched_rules": [
+        "R-H"
+      ],
+      "actions": [],
+      "balance_after": 58000,
+      "facts": {},
+      "explanation": "APPROVE by R-H (HOLD_CAPACITY_EXCEEDED)."
+    }
+  },
+  {
+    "id": "NT-089",
+    "category": "Idempotency",
+    "title": "Duplicate of FREEZE event returns original DECLINE + FREEZE action",
+    "passed": true,
+    "diffs": [],
+    "ms": 140,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "DECLINE",
+      "reason_codes": [
+        "ACCOUNT_TAKEOVER"
+      ],
+      "matched_rules": [
+        "R-FRZ"
+      ],
+      "actions": [
+        {
+          "type": "FREEZE",
+          "account_id": "A-1"
+        }
+      ],
+      "balance_after": 57500,
+      "facts": {},
+      "explanation": "DECLINE by R-FRZ (ACCOUNT_TAKEOVER)."
+    }
+  },
+  {
+    "id": "NT-091",
+    "category": "Idempotency",
+    "title": "Modified nested counterparty.name on existing seq -> 409 PAYLOAD_MISMATCH",
+    "passed": true,
+    "diffs": [],
+    "ms": 130,
+    "actualStatus": 409,
+    "actualBody": {
+      "error": "PAYLOAD_MISMATCH"
+    }
+  },
+  {
+    "id": "NT-093",
+    "category": "Concurrency & Isolation",
+    "title": "Concurrent HOLD race: exactly 2 HOLD and 8 HOLD_CAPACITY_EXCEEDED",
+    "passed": true,
+    "diffs": [],
+    "ms": 203,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "HOLD",
+      "reason_codes": [
+        "CARD_TESTING"
+      ],
+      "matched_rules": [
+        "R-H"
+      ],
+      "actions": [],
+      "balance_after": 99900,
+      "facts": {},
+      "explanation": "HOLD by R-H (CARD_TESTING)."
+    }
+  },
+  {
+    "id": "NT-094",
+    "category": "Concurrency & Isolation",
+    "title": "Concurrent credits + debits settle at exact balance 2400",
+    "passed": true,
+    "diffs": [],
+    "ms": 143,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 2400,
+      "facts": {},
+      "explanation": "APPROVE by default/pipeline (NONE)."
+    }
+  },
+  {
+    "id": "NT-095",
+    "category": "Concurrency & Isolation",
+    "title": "Concurrent seq 2..6 where seq 2 freezes -> seq 3..6 all ACCOUNT_FROZEN",
+    "passed": true,
+    "diffs": [],
+    "ms": 137,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "DECLINE",
+      "reason_codes": [
+        "ACCOUNT_FROZEN"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 100000,
+      "explanation": "DECLINE by pipeline (ACCOUNT_FROZEN); account A-1 is frozen."
+    }
+  },
+  {
+    "id": "NT-096",
+    "category": "Concurrency & Isolation",
+    "title": "card_id SHARED-CARD isolated across sessions (f.card_cnt_5m=0 in B)",
+    "passed": true,
+    "diffs": [],
+    "ms": 134,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 99950,
+      "facts": {
+        "f.card_cnt_5m": 0,
+        "f.dev_fail_30m": null,
+        "counterparty.confirmed_fraud": null
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: f.card_cnt_5m=0, f.dev_fail_30m=null, counterparty.confirmed_fraud=null."
+    }
+  },
+  {
+    "id": "NT-097",
+    "category": "Concurrency & Isolation",
+    "title": "device_id SHARED-DEV isolated across sessions (f.dev_fail_30m=0 in B)",
+    "passed": true,
+    "diffs": [],
+    "ms": 124,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 98950,
+      "facts": {
+        "f.card_cnt_5m": null,
+        "f.dev_fail_30m": 0,
+        "counterparty.confirmed_fraud": false
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: f.card_cnt_5m=null, f.dev_fail_30m=0, counterparty.confirmed_fraud=false."
+    }
+  },
+  {
+    "id": "NT-098",
+    "category": "Concurrency & Isolation",
+    "title": "counterparty.confirmed_fraud isolated across sessions (false in B)",
+    "passed": true,
+    "diffs": [],
+    "ms": 124,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 98950,
+      "facts": {
+        "f.card_cnt_5m": null,
+        "f.dev_fail_30m": 0,
+        "counterparty.confirmed_fraud": false
+      },
+      "explanation": "APPROVE by default/pipeline (NONE); facts: f.card_cnt_5m=null, f.dev_fail_30m=0, counterparty.confirmed_fraud=false."
+    }
+  },
+  {
+    "id": "NT-099",
+    "category": "Concurrency & Isolation",
+    "title": "5 concurrent sessions maintain exact isolated balances",
+    "passed": true,
+    "diffs": [],
+    "ms": 140,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "APPROVE",
+      "reason_codes": [
+        "NONE"
+      ],
+      "matched_rules": [],
+      "actions": [],
+      "balance_after": 9500,
+      "facts": {},
+      "explanation": "APPROVE by default/pipeline (NONE)."
+    }
+  },
+  {
+    "id": "NT-100",
+    "category": "Consequences",
+    "title": "Taka Saved exact rule match: Saved = 25000 - 1.5*6000 = 16000 (Ratio 1.0)",
+    "passed": true,
+    "diffs": [],
+    "ms": 142,
+    "actualStatus": 200,
+    "actualBody": {
+      "decision": "DECLINE",
+      "reason_codes": [
+        "ACCOUNT_TAKEOVER"
+      ],
+      "matched_rules": [
+        "R-T1"
+      ],
+      "actions": [],
+      "balance_after": 200000,
+      "facts": {
+        "counterparty.is_new": true
+      },
+      "explanation": "DECLINE by R-T1 (ACCOUNT_TAKEOVER); facts: counterparty.is_new=true."
+    }
+  }
+]
