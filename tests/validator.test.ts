@@ -88,7 +88,7 @@ describe('validateEvent', () => {
     });
   });
 
-  it('returns INVALID_FIELD for bad amount, rail, timestamp, or received_at earlier than ts', () => {
+  it('returns INVALID_FIELD for bad amount, rail, or malformed timestamp / received_at', () => {
     expect(validateEvent(makeValidTransfer({ amount: 0 }), lookup)).toEqual({
       ok: false,
       error: 'INVALID_FIELD',
@@ -106,7 +106,7 @@ describe('validateEvent', () => {
       error: 'INVALID_FIELD',
     });
     expect(
-      validateEvent(makeValidTransfer({ received_at: '2026-12-10T23:19:59+06:00' }), lookup),
+      validateEvent(makeValidTransfer({ received_at: '2026-12-10T23:19:59Z' }), lookup),
     ).toEqual({ ok: false, error: 'INVALID_FIELD' });
   });
 

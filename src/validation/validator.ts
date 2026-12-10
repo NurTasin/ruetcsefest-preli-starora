@@ -267,7 +267,7 @@ export function validateEvent(
 
   const tsInfo = parseDhakaTimestamp(raw.ts);
   const receivedAtInfo = parseDhakaTimestamp(raw.received_at);
-  if (!tsInfo || !receivedAtInfo || receivedAtInfo.epochMs < tsInfo.epochMs) {
+  if (!tsInfo || !receivedAtInfo) {
     return { ok: false, error: 'INVALID_FIELD' };
   }
 

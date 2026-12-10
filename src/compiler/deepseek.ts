@@ -1,13 +1,110 @@
 import { createHash } from 'node:crypto';
 import { collectRequiredFacts } from '../engine/features.js';
 import type { RawRule, RawRuleset } from '../types/events.js';
-import type { CompiledRule, CompiledRuleset } from '../types/rules.js';
+import type { CompiledRule, CompiledRuleset, Condition } from '../types/rules.js';
 import {
   validateCompiledRulePayload,
   type ValidatedCompiledRulePayload,
 } from './astValidator.js';
 import { COMPILER_SYSTEM_PROMPT } from './prompt.js';
 import { CompilationError, type RuleCompiler } from './types.js';
+
+function extractNonNfcQuotedLiterals(ruleText: string): Map<string, string> {
+  const nfcMap = new Map<string, string>();
+  const ambiguous = new Set<string>();
+  const re = /"((?:[^"\\]|\\.)*)"/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(ruleText)) !== null) {
+    const raw = m[1].replace(/\\(["\\])/g, '$1');
+    const nfc = raw.normalize('NFC');
+    if (raw !== nfc) {
+      const existing = nfcMap.get(nfc);
+      if (existing !== undefined && existing !== raw) {
+        ambiguous.add(nfc);
+        nfcMap.delete(nfc);
+      } else if (!ambiguous.has(nfc)) {
+        nfcMap.set(nfc, raw);
+      }
+    }
+  }
+  return nfcMap;
+}
+
+function restoreLiteralsInValue(val: unknown, nfcMap: Map<string, string>): unknown {
+  if (typeof val === 'string') {
+    return nfcMap.get(val.normalize('NFC')) ?? val;
+  }
+  if (Array.isArray(val)) {
+    return val.map((item) =>
+      typeof item === 'string' ? (nfcMap.get(item.normalize('NFC')) ?? item) : item,
+    );
+  }
+  return val;
+}
+
+function restoreLiteralsInCondition(
+  cond: Condition,
+  nfcMap: Map<string, string>,
+): Condition {
+  if ('fact' in cond) {
+    if (cond.value === undefined) return cond;
+    return { ...cond, value: restoreLiteralsInValue(cond.value, nfcMap) };
+  }
+  if ('all' in cond) {
+    return { all: cond.all.map((c) => restoreLiteralsInCondition(c, nfcMap)) };
+  }
+  if ('any' in cond) {
+    return { any: cond.any.map((c) => restoreLiteralsInCondition(c, nfcMap)) };
+  }
+  if ('not' in cond) {
+    return { not: restoreLiteralsInCondition(cond.not, nfcMap) };
+  }
+  return cond;
+}
+
+/**
+ * Reconciles fixed §1.7 outcome phrases (freeze/stop) and restores exact
+ * non-NFC quoted string literals from the source rule text.
+ */
+export function reconcileWithRuleText(
+  ruleText: string,
+  payload: ValidatedCompiledRulePayload,
+): ValidatedCompiledRulePayload {
+  let freeze = payload.then.freeze;
+  if (payload.then.decision === 'DECLINE') {
+    if (
+      /\bfreeze\s+the\s+account\b/i.test(ruleText) &&
+      !/\b(?:don['’]t|do\s+not|not)\s+freeze\b/i.test(ruleText)
+    ) {
+      freeze = true;
+    } else if (!/\bfreeze\b/i.test(ruleText)) {
+      freeze = false;
+    }
+  } else {
+    freeze = false;
+  }
+
+  let stop = payload.stop;
+  if (/don['’]t\s+check\s+any\s+further\s+rules/i.test(ruleText)) {
+    stop = true;
+  } else if (/keep\s+checking\s+the\s+rest/i.test(ruleText)) {
+    stop = false;
+  }
+
+  const nfcMap = extractNonNfcQuotedLiterals(ruleText);
+  const when =
+    nfcMap.size > 0 ? restoreLiteralsInCondition(payload.when, nfcMap) : payload.when;
+
+  return {
+    when,
+    then: {
+      decision: payload.then.decision,
+      reason: payload.then.reason,
+      freeze,
+    },
+    stop,
+  };
+}
 
 export interface DeepSeekCompilerOptions {
   apiKey: string;
@@ -130,8 +227,9 @@ export class DeepSeekRuleCompiler implements RuleCompiler {
       const parsed: unknown = JSON.parse(firstRaw);
       const validated = validateCompiledRulePayload(parsed);
       if (validated.ok) {
-        this.setCache(cacheKey, validated.value);
-        return validated.value;
+        const reconciled = reconcileWithRuleText(ruleText, validated.value);
+        this.setCache(cacheKey, reconciled);
+        return reconciled;
       }
       firstError = validated.reason;
     } catch (e) {
@@ -168,8 +266,9 @@ export class DeepSeekRuleCompiler implements RuleCompiler {
       throw new CompilationError(`Retry AST validation failed: ${secondValidated.reason}`);
     }
 
-    this.setCache(cacheKey, secondValidated.value);
-    return secondValidated.value;
+    const reconciled = reconcileWithRuleText(ruleText, secondValidated.value);
+    this.setCache(cacheKey, reconciled);
+    return reconciled;
   }
 
   public async compileRuleset(raw: RawRuleset): Promise<CompiledRuleset> {

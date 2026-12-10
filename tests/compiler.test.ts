@@ -74,7 +74,15 @@ describe('validateCompiledRulePayload', () => {
     expect(res.ok).toBe(false);
   });
 
-  it('rejects invalid operators, non-integer numeric comparisons, and non-string contains_any', () => {
+  it('accepts primitive type-mismatch values on gt/lt and rejects floats or non-string contains_any', () => {
+    expect(
+      validateCompiledRulePayload({
+        when: { fact: 'event.amount', op: 'gt', value: '500' },
+        then: { decision: 'HOLD', reason: 'NONE' },
+        stop: true,
+      }).ok,
+    ).toBe(true);
+
     expect(
       validateCompiledRulePayload({
         when: { fact: 'event.amount', op: 'gt', value: 12.5 },
@@ -162,7 +170,7 @@ describe('DeepSeekRuleCompiler', () => {
       if (calls === 1) {
         return new Response(
           JSON.stringify({
-            choices: [{ message: { content: '{"when":{"fact":"event.amount","op":"gt","value":"bad"},"then":{"decision":"HOLD","reason":"NONE"},"stop":true}' } }],
+            choices: [{ message: { content: '{"when":{"fact":"event.amount","op":"gt","value":12.5},"then":{"decision":"HOLD","reason":"NONE"},"stop":true}' } }],
           }),
           { status: 200 },
         );
@@ -247,5 +255,82 @@ describe('DeepSeekRuleCompiler', () => {
     expect(delayedFetch).toHaveBeenCalledTimes(49);
     // Single parallel wave at 20ms latency should finish well under 500ms (7 sequential waves would take >= 140ms, and in prod >= 7s)
     expect(elapsedMs).toBeLessThan(500);
+  });
+
+  it('reconciles freeze/stop flags and restores verbatim NFD quoted literals from rule text', async () => {
+    const mockFetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? '{}')) as {
+        messages: Array<{ role: string; content: string }>;
+      };
+      const userMsg = body.messages.find((m) => m.role === 'user')?.content ?? '';
+      if (userMsg.includes('freeze the account')) {
+        // Simulate LLM mistakenly returning freeze: false and stop: false
+        return new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    when: { fact: 'event.amount', op: 'eq', value: 900 },
+                    then: { decision: 'DECLINE', reason: 'ACCOUNT_TAKEOVER', freeze: false },
+                    stop: false,
+                  }),
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      // Simulate LLM normalizing NFD "cafe\u0301" into NFC "caf\u00e9"
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content: JSON.stringify({
+                  when: { fact: 'event.memo', op: 'eq', value: 'caf\u00e9' },
+                  then: { decision: 'HOLD', reason: 'CARD_TESTING', freeze: false },
+                  stop: true,
+                }),
+              },
+            },
+          ],
+        }),
+        { status: 200 },
+      );
+    });
+
+    const compiler = new DeepSeekRuleCompiler({
+      apiKey: 'test-key',
+      fetchFn: mockFetch as unknown as typeof fetch,
+    });
+
+    const compiled = await compiler.compileRuleset({
+      version: 'R-RECONCILE',
+      default: { decision: 'APPROVE', reason: 'NONE' },
+      rules: [
+        {
+          id: 'R-FRZ',
+          priority: 10,
+          enabled: true,
+          text: "If the amount is 900 Taka, then decline it as account takeover, and freeze the account, and don't check any further rules.",
+        },
+        {
+          id: 'R-NFD',
+          priority: 20,
+          enabled: true,
+          text: 'If the memo on the transaction is equal to "cafe\u0301", then hold it for the analysts as card testing, and don\'t check any further rules.',
+        },
+      ],
+    });
+
+    expect(compiled.rules[0].then.freeze).toBe(true);
+    expect(compiled.rules[0].stop).toBe(true);
+    expect(compiled.rules[1].when).toEqual({
+      fact: 'event.memo',
+      op: 'eq',
+      value: 'cafe\u0301',
+    });
   });
 });

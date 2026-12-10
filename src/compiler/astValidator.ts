@@ -87,8 +87,12 @@ function validateCondition(node: unknown, depth: number): string | null {
   }
 
   if (op === 'gt' || op === 'gte' || op === 'lt' || op === 'lte') {
-    if (typeof node.value !== 'number' || !Number.isSafeInteger(node.value)) {
-      return `Operator "${op}" requires an integer value`;
+    const t = typeof node.value;
+    if (node.value !== null && t !== 'string' && t !== 'number' && t !== 'boolean') {
+      return `Operator "${op}" requires a JSON primitive value`;
+    }
+    if (typeof node.value === 'number' && !Number.isSafeInteger(node.value)) {
+      return `Operator "${op}" requires an integer when value is numeric`;
     }
   } else if (op === 'in' || op === 'not_in') {
     if (!Array.isArray(node.value)) {
