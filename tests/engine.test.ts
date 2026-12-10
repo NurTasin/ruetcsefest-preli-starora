@@ -285,8 +285,46 @@ describe('Built-in facts and features', () => {
     });
     expect(res.matched_rules).toEqual(['R-A', 'R-B', 'R-C']);
     expect(res.decision).toBe('DECLINE');
-    expect(res.reason_codes).toEqual(['ACCOUNT_TAKEOVER', 'MULE_ACTIVITY', 'CARD_TESTING']);
+    expect(res.reason_codes).toEqual(['MULE_ACTIVITY']);
     expect(res.shouldFreeze).toBe(true);
+  });
+
+  it('omits NONE when multiple winning-decision rules match with NONE and a fraud reason', () => {
+    const current = makeTransfer(2, '2026-12-10T23:20:00+06:00');
+    const rules: CompiledRule[] = [
+      {
+        id: 'R-1',
+        priority: 10,
+        enabled: true,
+        when: { all: [] },
+        then: { decision: 'HOLD', reason: 'NONE', freeze: false },
+        stop: false,
+      },
+      {
+        id: 'R-2',
+        priority: 20,
+        enabled: true,
+        when: { all: [] },
+        then: { decision: 'HOLD', reason: 'ACCOUNT_TAKEOVER', freeze: false },
+        stop: true,
+      },
+    ];
+    const ruleset: CompiledRuleset = {
+      version: 'V-1',
+      default: { decision: 'APPROVE', reason: 'NONE' },
+      rules,
+      requiredFacts: collectRequiredFacts(rules),
+    };
+    const res = evaluateRuleset(ruleset, {
+      event: current.event,
+      tsInfo: current.tsInfo,
+      accountBalanceBefore: 50000,
+      confirmedFraudPayees: new Set(),
+      history: [],
+    });
+    expect(res.matched_rules).toEqual(['R-1', 'R-2']);
+    expect(res.decision).toBe('HOLD');
+    expect(res.reason_codes).toEqual(['ACCOUNT_TAKEOVER']);
   });
 
   it('computes f.failed_logins_20m accurately even if an intermediate history entry has an earlier timestamp', () => {

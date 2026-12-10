@@ -17,6 +17,18 @@ export interface SessionManagerOptions {
   sessionTtlMs?: number;
 }
 
+function stripReceivedAt(payload: unknown): unknown {
+  if (payload !== null && typeof payload === 'object' && !Array.isArray(payload)) {
+    const { received_at: _ignored, ...rest } = payload as Record<string, unknown>;
+    return rest;
+  }
+  return payload;
+}
+
+function isSameEventPayload(a: unknown, b: unknown): boolean {
+  return deepEqualJson(stripReceivedAt(a), stripReceivedAt(b));
+}
+
 export class SessionManager {
   private readonly sessions = new Map<string, SessionState>();
   private readonly compiler: RuleCompiler;
@@ -116,7 +128,7 @@ export class SessionManager {
     // 1. Check completed responses (idempotency / payload mismatch)
     const completed = session.completedResponses.get(seq);
     if (completed) {
-      if (deepEqualJson(rawBody, completed.rawPayload)) {
+      if (isSameEventPayload(rawBody, completed.rawPayload)) {
         return completed.result;
       }
       return { status: 409, body: { error: 'PAYLOAD_MISMATCH' } };
@@ -125,7 +137,7 @@ export class SessionManager {
     // 2. Check currently in-flight seq
     const inflight = session.inFlight.get(seq);
     if (inflight) {
-      if (deepEqualJson(rawBody, inflight.rawPayload)) {
+      if (isSameEventPayload(rawBody, inflight.rawPayload)) {
         return inflight.promise;
       }
       return { status: 409, body: { error: 'PAYLOAD_MISMATCH' } };
@@ -134,7 +146,7 @@ export class SessionManager {
     // 3. Check pending out-of-order buffer
     const buffered = session.pendingBuffer.get(seq);
     if (buffered) {
-      if (deepEqualJson(rawBody, buffered.rawPayload)) {
+      if (isSameEventPayload(rawBody, buffered.rawPayload)) {
         return buffered.promise;
       }
       return { status: 409, body: { error: 'PAYLOAD_MISMATCH' } };
@@ -195,13 +207,13 @@ export class SessionManager {
     if (existing) {
       const completed = existing.completedResponses.get(1);
       if (completed) {
-        return deepEqualJson(rawBody, completed.rawPayload)
+        return isSameEventPayload(rawBody, completed.rawPayload)
           ? completed.result
           : { status: 409, body: { error: 'PAYLOAD_MISMATCH' } };
       }
       const inflight = existing.inFlight.get(1);
       if (inflight) {
-        return deepEqualJson(rawBody, inflight.rawPayload)
+        return isSameEventPayload(rawBody, inflight.rawPayload)
           ? inflight.promise
           : { status: 409, body: { error: 'PAYLOAD_MISMATCH' } };
       }

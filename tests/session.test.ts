@@ -326,8 +326,11 @@ describe('SessionManager & Night 0 replay', () => {
       },
     });
 
-    // Duplicate seq 2 must return the original APPROVE, not DECLINE
-    const dup = await manager.handleEvent(ev2);
+    // Duplicate seq 2 (even with a different received_at) must return the original APPROVE, not DECLINE
+    const dup = await manager.handleEvent({
+      ...ev2,
+      received_at: '2026-12-10T22:31:15+06:00',
+    });
     expect(dup).toEqual(first);
 
     // Different payload with seq 2 -> 409 PAYLOAD_MISMATCH

@@ -176,7 +176,6 @@ export function evaluateRuleset(
   }
 
   let bestDecision: RuleDecision = 'APPROVE';
-  const reasonSet = new Set<FraudReason>();
   const matchedIds: string[] = [];
 
   for (const r of matched) {
@@ -184,7 +183,11 @@ export function evaluateRuleset(
     if (DECISION_SEVERITY[r.then.decision] > DECISION_SEVERITY[bestDecision]) {
       bestDecision = r.then.decision;
     }
-    if (r.then.reason !== 'NONE') {
+  }
+
+  const reasonSet = new Set<FraudReason>();
+  for (const r of matched) {
+    if (r.then.decision === bestDecision && r.then.reason !== 'NONE') {
       reasonSet.add(r.then.reason);
     }
   }
