@@ -8,36 +8,6 @@ TypeScript / Fastify implementation of Byte City Bank's **Night Watch** fraud ru
 
 ---
 
-## Tech Stack
-
-| Layer | Technology | Role |
-| :--- | :--- | :--- |
-| **Runtime** | Node.js (v20+ / v24 ESM) | Single-process async runtime with native `fetch` and `crypto` |
-| **Language** | TypeScript 5.9 (`strict: true`) | End-to-end static typing across events, ASTs, and ledger state |
-| **HTTP Framework** | Fastify 5 | Low-overhead routing with custom JSON parser for strict `400 MALFORMED_JSON` |
-| **LLM Compiler** | DeepSeek (`deepseek-chat`) | JSON-mode rule compilation called only on `SESSION_START` and `RULES_UPDATE` |
-| **State & Cache** | In-Memory Maps + SHA-256 LRU | Isolated per-`session_id` ledgers, TTL cleanup, and zero external DB overhead |
-| **Testing** | Vitest 3 + `tsx` | Unit, concurrency, Night 0 replay, HTTP E2E, and live DeepSeek checks |
-
----
-
-## How We Built the Engine (Edge-Case Highlights)
-
-Our engine was hardened against custom adversarial and exhaustive test suites (including 1,000+ edge-case scenarios) covering these key behaviors:
-
-1. **Prompt-Injection Isolation:** Only bank rule texts reach DeepSeek during rule setup; transaction `memo` and payee names evaluate purely deterministically in TypeScript.
-2. **Deeply Nested Rule ASTs:** Our AST validator supports full 5-level combinator nesting (`all`/`any`/`not`) and preserves `counterparty.is_new` so `facts` echoes stay complete.
-3. **Parallel Large-Ruleset Compilation:** Enabled rules compile concurrently (up to 50-way parallelism) with SHA-256 caching and a `7200 ms` budget under the 8s timeout.
-4. **Deterministic Outcome Reconciliation:** A post-compiler pass enforces Rule Language §1.7 `freeze` and `stop` phrases deterministically, preventing cached LLM slips on `DECLINE` rules.
-5. **Strict Literal Type Preservation:** Numeric operators allow intentional type-mismatch literals like `"500"` in the AST so the evaluator strictly returns `false` per spec.
-6. **Unicode NFC & NFD Fidelity:** Verbatim NFD quoted literals are restored for exact `eq`/`neq`, while `contains_any` applies Unicode NFC normalization and lower-casing for Bangla/English.
-7. **Out-of-Order & Gap-Timeout Sequencing:** Events buffer per session, wait up to `gap_timeout_ms` (`1500 ms`) for missing sequences, skip permanently, and reject late copies with `409 STALE_SEQ`.
-8. **Concurrent Ledger Safety & Idempotency:** Serial per-session draining prevents rush-hour overdrafts, replays cached responses across rule updates, and rejects conflicting `seq` payloads (`409 PAYLOAD_MISMATCH`).
-9. **Dhaka Clock & Feature Windowing:** Explicit `+06:00` parsing handles midnight rollovers, `BigInt` flooring prevents overflow, missing keys yield `null`, and window scans resist timestamp anomalies.
-10. **Bank Pipeline & Verdict Mechanics:** Enforces the 7-step pipeline: permanent `FREEZE`, incoming credits on frozen accounts, hourly Dhaka hold caps, internal captures, and `confirmed_fraud`.
-
----
-
 ## Running Locally on Your Device
 
 ### Prerequisites
@@ -98,6 +68,36 @@ npm test
 npm run test:deepseek
 ```
 For manual interactive API testing, follow the step-by-step payloads in [POSTMAN_TEST_CASES.md](POSTMAN_TEST_CASES.md).
+
+---
+
+## Tech Stack
+
+| Layer | Technology | Role |
+| :--- | :--- | :--- |
+| **Runtime** | Node.js (v20+ / v24 ESM) | Single-process async runtime with native `fetch` and `crypto` |
+| **Language** | TypeScript 5.9 (`strict: true`) | End-to-end static typing across events, ASTs, and ledger state |
+| **HTTP Framework** | Fastify 5 | Low-overhead routing with custom JSON parser for strict `400 MALFORMED_JSON` |
+| **LLM Compiler** | DeepSeek (`deepseek-chat`) | JSON-mode rule compilation called only on `SESSION_START` and `RULES_UPDATE` |
+| **State & Cache** | In-Memory Maps + SHA-256 LRU | Isolated per-`session_id` ledgers, TTL cleanup, and zero external DB overhead |
+| **Testing** | Vitest 3 + `tsx` | Unit, concurrency, Night 0 replay, HTTP E2E, and live DeepSeek checks |
+
+---
+
+## How We Built the Engine (Edge-Case Highlights)
+
+Our engine was hardened against custom adversarial and exhaustive test suites (including 1,000+ edge-case scenarios) covering these key behaviors:
+
+1. **Prompt-Injection Isolation:** Only bank rule texts reach DeepSeek during rule setup; transaction `memo` and payee names evaluate purely deterministically in TypeScript.
+2. **Deeply Nested Rule ASTs:** Our AST validator supports full 5-level combinator nesting (`all`/`any`/`not`) and preserves `counterparty.is_new` so `facts` echoes stay complete.
+3. **Parallel Large-Ruleset Compilation:** Enabled rules compile concurrently (up to 50-way parallelism) with SHA-256 caching and a `7200 ms` budget under the 8s timeout.
+4. **Deterministic Outcome Reconciliation:** A post-compiler pass enforces Rule Language §1.7 `freeze` and `stop` phrases deterministically, preventing cached LLM slips on `DECLINE` rules.
+5. **Strict Literal Type Preservation:** Numeric operators allow intentional type-mismatch literals like `"500"` in the AST so the evaluator strictly returns `false` per spec.
+6. **Unicode NFC & NFD Fidelity:** Verbatim NFD quoted literals are restored for exact `eq`/`neq`, while `contains_any` applies Unicode NFC normalization and lower-casing for Bangla/English.
+7. **Out-of-Order & Gap-Timeout Sequencing:** Events buffer per session, wait up to `gap_timeout_ms` (`1500 ms`) for missing sequences, skip permanently, and reject late copies with `409 STALE_SEQ`.
+8. **Concurrent Ledger Safety & Idempotency:** Serial per-session draining prevents rush-hour overdrafts, replays cached responses across rule updates, and rejects conflicting `seq` payloads (`409 PAYLOAD_MISMATCH`).
+9. **Dhaka Clock & Feature Windowing:** Explicit `+06:00` parsing handles midnight rollovers, `BigInt` flooring prevents overflow, missing keys yield `null`, and window scans resist timestamp anomalies.
+10. **Bank Pipeline & Verdict Mechanics:** Enforces the 7-step pipeline: permanent `FREEZE`, incoming credits on frozen accounts, hourly Dhaka hold caps, internal captures, and `confirmed_fraud`.
 
 ---
 
