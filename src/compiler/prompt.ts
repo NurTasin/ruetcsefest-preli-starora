@@ -150,6 +150,13 @@ Never silently substitute a similar keyword for an undefined name or window (e.g
 - f.small_card_10m: count of earlier card payments of same card with amount <= 100 in last 10 mins (current does NOT count)
 - f.tr_max_60m: largest amount among earlier transfers of same account in last 60 mins (current does NOT count)
 
+### Disambiguating Current-Event Fields (event.*) vs. Historical Features (f.*) & Built-in Facts
+- Use historical features ("f.new_device", "f.last_reset_method", "f.last_memo", "f.last_out_memo") ONLY when the text explicitly refers to an earlier / previous / latest past event in tonight's history. Without a historical qualifier, map to the current-event "event.*" field!
+- "the date this customer first paid this payee" -> "event.counterparty.first_seen" (do NOT map to "counterparty.is_new"! Use "counterparty.is_new" only for boolean phrases like "a payee they/this customer have/has never paid before" or "whether the payee is new").
+- "the device after the change" -> "event.new_device_id" (use "f.new_device" only when referring to the latest earlier device change).
+- "how the password was reset" -> "event.method" (use "f.last_reset_method" only when referring to the latest earlier password reset).
+- "the memo" -> "event.memo" (use "f.last_memo" / "f.last_out_memo" only when referring to the latest earlier transfer or outgoing payment).
+
 ### Examples
 
 Example 1:
@@ -170,4 +177,9 @@ Output:
 Example 4 (undefined fact, is_missing, empty condition):
 <rule_text>If the customer's risk score is more than 80 or the memo is missing or null, approve it with no fraud reason, and don't check any further rules.</rule_text>
 Output:
-{"when":{"any":[{"fact":"unknown.risk_score","op":"gt","value":80},{"fact":"event.memo","op":"is_missing"}]},"then":{"decision":"APPROVE","reason":"NONE","freeze":false},"stop":true}`;
+{"when":{"any":[{"fact":"unknown.risk_score","op":"gt","value":80},{"fact":"event.memo","op":"is_missing"}]},"then":{"decision":"APPROVE","reason":"NONE","freeze":false},"stop":true}
+
+Example 5 (current-event fields vs historical/built-in facts):
+<rule_text>If the date this customer first paid this payee is missing or null, or the device after the change is missing or null, or how the password was reset is missing or null, then hold it for the analysts as an account takeover, and don't check any further rules.</rule_text>
+Output:
+{"when":{"any":[{"fact":"event.counterparty.first_seen","op":"is_missing"},{"fact":"event.new_device_id","op":"is_missing"},{"fact":"event.method","op":"is_missing"}]},"then":{"decision":"HOLD","reason":"ACCOUNT_TAKEOVER","freeze":false},"stop":true}`;
