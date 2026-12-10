@@ -333,4 +333,110 @@ describe('DeepSeekRuleCompiler', () => {
       value: 'cafe\u0301',
     });
   });
+
+  it('never negatively caches compilation failures and retries transient 429/5xx responses', async () => {
+    let mode: 'fail400' | 'transient429' = 'fail400';
+    let calls = 0;
+
+    const mockFetch = vi.fn(async () => {
+      calls += 1;
+      if (mode === 'fail400') {
+        return new Response('Bad Request', { status: 400 });
+      }
+      if (calls === 2) {
+        return new Response('Rate Limited', { status: 429 });
+      }
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content:
+                  '{"when":{"fact":"event.amount","op":"gt","value":100},"then":{"decision":"HOLD","reason":"NONE"},"stop":true}',
+              },
+            },
+          ],
+        }),
+        { status: 200 },
+      );
+    });
+
+    const compiler = new DeepSeekRuleCompiler({
+      apiKey: 'test-key',
+      timeoutMs: 5000,
+      fetchFn: mockFetch as unknown as typeof fetch,
+    });
+
+    const ruleset: RawRuleset = {
+      version: 'R-NOCACHE',
+      default: { decision: 'APPROVE', reason: 'NONE' },
+      rules: [{ id: 'R-1', priority: 1, enabled: true, text: 'Same rule text' }],
+    };
+
+    // First call fails -> must NOT be negatively cached
+    await expect(compiler.compileRuleset(ruleset)).rejects.toBeInstanceOf(CompilationError);
+    expect(calls).toBe(1);
+
+    // Second call with identical text hits upstream 429 once, retries, and succeeds
+    mode = 'transient429';
+    const compiled = await compiler.compileRuleset(ruleset);
+    expect(calls).toBe(3);
+    expect(compiled.rules[0].when).toEqual({ fact: 'event.amount', op: 'gt', value: 100 });
+  });
+
+  it('deduplicates concurrent cross-request compilations via singleflight and cleans up on failure', async () => {
+    let failMode = true;
+    let calls = 0;
+
+    const mockFetch = vi.fn(async () => {
+      calls += 1;
+      await new Promise((r) => setTimeout(r, 25));
+      if (failMode) {
+        return new Response('Bad Request', { status: 400 });
+      }
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content:
+                  '{"when":{"fact":"event.amount","op":"gte","value":500},"then":{"decision":"HOLD","reason":"NONE"},"stop":true}',
+              },
+            },
+          ],
+        }),
+        { status: 200 },
+      );
+    });
+
+    const compiler = new DeepSeekRuleCompiler({
+      apiKey: 'test-key',
+      timeoutMs: 5000,
+      fetchFn: mockFetch as unknown as typeof fetch,
+    });
+
+    const ruleset: RawRuleset = {
+      version: 'R-SF',
+      default: { decision: 'APPROVE', reason: 'NONE' },
+      rules: [{ id: 'R-1', priority: 1, enabled: true, text: 'Concurrent singleflight rule' }],
+    };
+
+    // Two concurrent calls while failing -> 1 fetch, both reject, inFlight cleaned up
+    const [r1, r2] = await Promise.allSettled([
+      compiler.compileRuleset(ruleset),
+      compiler.compileRuleset(ruleset),
+    ]);
+    expect(r1.status).toBe('rejected');
+    expect(r2.status).toBe('rejected');
+    expect(calls).toBe(1);
+
+    // Next two concurrent calls succeed via singleflight -> 1 more fetch total (2 total)
+    failMode = false;
+    const [s1, s2] = await Promise.all([
+      compiler.compileRuleset(ruleset),
+      compiler.compileRuleset(ruleset),
+    ]);
+    expect(calls).toBe(2);
+    expect(s1).toEqual(s2);
+  });
 });

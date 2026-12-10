@@ -130,6 +130,7 @@ export class DeepSeekRuleCompiler implements RuleCompiler {
   private readonly cacheSize: number;
   private readonly fetchFn: typeof fetch;
   private readonly cache = new Map<string, ValidatedCompiledRulePayload>();
+  private readonly inFlight = new Map<string, Promise<ValidatedCompiledRulePayload>>();
 
   constructor(options: DeepSeekCompilerOptions) {
     this.apiKey = options.apiKey;
@@ -159,42 +160,127 @@ export class DeepSeekRuleCompiler implements RuleCompiler {
 
   private async callChatCompletion(
     messages: ChatMessage[],
-    remainingMs: number,
+    deadlineMs: number,
   ): Promise<string> {
-    if (remainingMs <= 100) {
-      throw new CompilationError('Compiler timeout budget exhausted');
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const remainingMs = deadlineMs - Date.now();
+      if (remainingMs <= 150) {
+        throw new CompilationError('Compiler timeout budget exhausted');
+      }
+
+      const attemptTimeoutMs =
+        attempt === 0 && remainingMs > 5000 ? 4200 : remainingMs;
+
+      let res: Response;
+      try {
+        res = await this.fetchFn(`${this.baseUrl}/chat/completions`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${this.apiKey}`,
+          },
+          body: JSON.stringify({
+            model: this.model,
+            temperature: 0,
+            response_format: { type: 'json_object' },
+            messages,
+          }),
+          signal: AbortSignal.timeout(attemptTimeoutMs),
+        });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Network error';
+        if (attempt === 0 && deadlineMs - Date.now() > 1200) {
+          await new Promise((r) => setTimeout(r, 150 + Math.floor(Math.random() * 150)));
+          continue;
+        }
+        throw new CompilationError(`DeepSeek request failed: ${msg}`);
+      }
+
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        const isTransient = res.status === 429 || res.status >= 500;
+        if (isTransient && attempt === 0 && deadlineMs - Date.now() > 1200) {
+          await new Promise((r) => setTimeout(r, 150 + Math.floor(Math.random() * 150)));
+          continue;
+        }
+        throw new CompilationError(
+          `DeepSeek API error ${res.status}: ${errText.slice(0, 200)}`,
+        );
+      }
+
+      const data = (await res.json()) as {
+        choices?: Array<{ message?: { content?: string | null } }>;
+      };
+      const content = data.choices?.[0]?.message?.content;
+      if (typeof content !== 'string' || content.trim().length === 0) {
+        throw new CompilationError('Empty completion content from DeepSeek');
+      }
+      return content;
     }
 
-    const res = await this.fetchFn(`${this.baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: this.model,
-        temperature: 0,
-        response_format: { type: 'json_object' },
-        messages,
-      }),
-      signal: AbortSignal.timeout(remainingMs),
-    });
+    throw new CompilationError('DeepSeek completion failed after retries');
+  }
 
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
+  private async executeCompileRuleText(
+    ruleText: string,
+    cacheKey: string,
+    deadlineMs: number,
+  ): Promise<ValidatedCompiledRulePayload> {
+    const userPrompt = `Compile the following rule text into JSON:\n<rule_text>${ruleText}</rule_text>`;
+    const messages: ChatMessage[] = [
+      { role: 'system', content: COMPILER_SYSTEM_PROMPT },
+      { role: 'user', content: userPrompt },
+    ];
+
+    const firstRaw = await this.callChatCompletion(messages, deadlineMs);
+    let firstError = '';
+
+    try {
+      const parsed: unknown = JSON.parse(firstRaw);
+      const validated = validateCompiledRulePayload(parsed);
+      if (validated.ok) {
+        const reconciled = reconcileWithRuleText(ruleText, validated.value);
+        this.setCache(cacheKey, reconciled);
+        return reconciled;
+      }
+      firstError = validated.reason;
+    } catch (e) {
+      firstError = e instanceof Error ? e.message : 'Invalid JSON';
+    }
+
+    // One targeted AST-fix retry if enough budget remains
+    const remainingMs = deadlineMs - Date.now();
+    if (remainingMs <= 1500) {
+      throw new CompilationError(`Compilation failed: ${firstError}`);
+    }
+
+    const retryMessages: ChatMessage[] = [
+      ...messages,
+      { role: 'assistant', content: firstRaw },
+      {
+        role: 'user',
+        content: `Your JSON failed validation with error: ${firstError}. Fix it and output ONLY valid JSON matching the schema.`,
+      },
+    ];
+
+    const secondRaw = await this.callChatCompletion(retryMessages, deadlineMs);
+    let secondParsed: unknown;
+    try {
+      secondParsed = JSON.parse(secondRaw);
+    } catch (e) {
       throw new CompilationError(
-        `DeepSeek API error ${res.status}: ${errText.slice(0, 200)}`,
+        `Retry produced invalid JSON: ${e instanceof Error ? e.message : 'parse error'}`,
       );
     }
 
-    const data = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string | null } }>;
-    };
-    const content = data.choices?.[0]?.message?.content;
-    if (typeof content !== 'string' || content.trim().length === 0) {
-      throw new CompilationError('Empty completion content from DeepSeek');
+    const secondValidated = validateCompiledRulePayload(secondParsed);
+    if (!secondValidated.ok) {
+      throw new CompilationError(`Retry AST validation failed: ${secondValidated.reason}`);
     }
-    return content;
+
+    const reconciled = reconcileWithRuleText(ruleText, secondValidated.value);
+    this.setCache(cacheKey, reconciled);
+    return reconciled;
   }
 
   private async compileRuleText(
@@ -214,61 +300,37 @@ export class DeepSeekRuleCompiler implements RuleCompiler {
       throw new CompilationError('DEEPSEEK_API_KEY is not configured');
     }
 
-    const userPrompt = `Compile the following rule text into JSON:\n<rule_text>${ruleText}</rule_text>`;
-    const messages: ChatMessage[] = [
-      { role: 'system', content: COMPILER_SYSTEM_PROMPT },
-      { role: 'user', content: userPrompt },
-    ];
-
-    const firstRaw = await this.callChatCompletion(messages, deadlineMs - Date.now());
-    let firstError = '';
-
-    try {
-      const parsed: unknown = JSON.parse(firstRaw);
-      const validated = validateCompiledRulePayload(parsed);
-      if (validated.ok) {
-        const reconciled = reconcileWithRuleText(ruleText, validated.value);
-        this.setCache(cacheKey, reconciled);
-        return reconciled;
+    const existingInFlight = this.inFlight.get(cacheKey);
+    if (existingInFlight) {
+      const remainingMs = deadlineMs - Date.now();
+      if (remainingMs <= 100) {
+        throw new CompilationError('Compiler timeout budget exhausted');
       }
-      firstError = validated.reason;
-    } catch (e) {
-      firstError = e instanceof Error ? e.message : 'Invalid JSON';
+      let timer: NodeJS.Timeout | undefined;
+      try {
+        return await Promise.race([
+          existingInFlight,
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(
+              () => reject(new CompilationError('Compiler timeout budget exhausted')),
+              remainingMs,
+            );
+          }),
+        ]);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
     }
 
-    // One targeted retry if enough budget remains
-    const remainingMs = deadlineMs - Date.now();
-    if (remainingMs <= 1500) {
-      throw new CompilationError(`Compilation failed: ${firstError}`);
-    }
-
-    const retryMessages: ChatMessage[] = [
-      ...messages,
-      { role: 'assistant', content: firstRaw },
-      {
-        role: 'user',
-        content: `Your JSON failed validation with error: ${firstError}. Fix it and output ONLY valid JSON matching the schema.`,
+    const promise = this.executeCompileRuleText(ruleText, cacheKey, deadlineMs).finally(
+      () => {
+        if (this.inFlight.get(cacheKey) === promise) {
+          this.inFlight.delete(cacheKey);
+        }
       },
-    ];
-
-    const secondRaw = await this.callChatCompletion(retryMessages, remainingMs);
-    let secondParsed: unknown;
-    try {
-      secondParsed = JSON.parse(secondRaw);
-    } catch (e) {
-      throw new CompilationError(
-        `Retry produced invalid JSON: ${e instanceof Error ? e.message : 'parse error'}`,
-      );
-    }
-
-    const secondValidated = validateCompiledRulePayload(secondParsed);
-    if (!secondValidated.ok) {
-      throw new CompilationError(`Retry AST validation failed: ${secondValidated.reason}`);
-    }
-
-    const reconciled = reconcileWithRuleText(ruleText, secondValidated.value);
-    this.setCache(cacheKey, reconciled);
-    return reconciled;
+    );
+    this.inFlight.set(cacheKey, promise);
+    return promise;
   }
 
   public async compileRuleset(raw: RawRuleset): Promise<CompiledRuleset> {
