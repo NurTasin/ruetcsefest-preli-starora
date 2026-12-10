@@ -1,13 +1,5 @@
 # Night Watch — Real-Time Fraud Rule Engine API
 
-TypeScript / Fastify implementation of Byte City Bank's **Night Watch** fraud rule engine for **RUET CSE Fest 2K27 AI Hackathon (Mission 01)**.
-
-- **Exposed Endpoints:** `GET /health` and `POST /decide`
-- **Problem Specification:** [Night_Watch_Problem_Statement.md](problem_set/Night_Watch_Problem_Statement.md) & [Night_Watch_Rule_Language.md](problem_set/Night_Watch_Rule_Language.md)
-- **Manual Testing Guide:** [POSTMAN_TEST_CASES.md](POSTMAN_TEST_CASES.md)
-
----
-
 ## Running Locally on Your Device
 
 ### Prerequisites
@@ -68,6 +60,16 @@ npm test
 npm run test:deepseek
 ```
 For manual interactive API testing, follow the step-by-step payloads in [POSTMAN_TEST_CASES.md](POSTMAN_TEST_CASES.md).
+
+---
+
+## Overview
+
+TypeScript / Fastify implementation of Byte City Bank's **Night Watch** fraud rule engine for **RUET CSE Fest 2K27 AI Hackathon (Mission 01)**.
+
+- **Exposed Endpoints:** `GET /health` and `POST /decide`
+- **Problem Specification:** [Night_Watch_Problem_Statement.md](problem_set/Night_Watch_Problem_Statement.md) & [Night_Watch_Rule_Language.md](problem_set/Night_Watch_Rule_Language.md)
+- **Manual Testing Guide:** [POSTMAN_TEST_CASES.md](POSTMAN_TEST_CASES.md)
 
 ---
 
