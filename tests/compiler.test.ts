@@ -26,24 +26,48 @@ describe('validateCompiledRulePayload', () => {
     }
   });
 
-  it('rejects condition nesting deeper than 5 levels', () => {
-    const deep = {
-      not: {
-        not: {
-          not: {
-            not: {
+  it('accepts a 5-level combinator tree (6 nodes deep) and rejects depth > 16', () => {
+    const fiveLevels = {
+      all: [
+        {
+          any: [
+            {
               not: {
-                fact: 'event.amount',
-                op: 'gt',
-                value: 10,
+                all: [
+                  {
+                    any: [
+                      {
+                        fact: 'counterparty.is_new',
+                        op: 'eq',
+                        value: true,
+                      },
+                    ],
+                  },
+                ],
               },
             },
-          },
+          ],
         },
-      },
+      ],
     };
+    expect(
+      validateCompiledRulePayload({
+        when: fiveLevels,
+        then: { decision: 'HOLD', reason: 'ACCOUNT_TAKEOVER', freeze: false },
+        stop: true,
+      }).ok,
+    ).toBe(true);
+
+    let tooDeep: Record<string, unknown> = {
+      fact: 'event.amount',
+      op: 'gt',
+      value: 10,
+    };
+    for (let i = 0; i < 16; i++) {
+      tooDeep = { not: tooDeep };
+    }
     const res = validateCompiledRulePayload({
-      when: deep,
+      when: tooDeep,
       then: { decision: 'APPROVE', reason: 'NONE', freeze: false },
       stop: true,
     });
@@ -179,5 +203,49 @@ describe('DeepSeekRuleCompiler', () => {
         rules: [{ id: 'R-1', priority: 1, enabled: true, text: 'Failing rule' }],
       }),
     ).rejects.toBeInstanceOf(CompilationError);
+  });
+
+  it('compiles 49 unique enabled rules in a single parallel wave within timeout', async () => {
+    const delayedFetch = vi.fn(async () => {
+      await new Promise((r) => setTimeout(r, 20));
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content:
+                  '{"when":{"fact":"event.amount","op":"gt","value":100},"then":{"decision":"HOLD","reason":"NONE"},"stop":true}',
+              },
+            },
+          ],
+        }),
+        { status: 200 },
+      );
+    });
+
+    const compiler = new DeepSeekRuleCompiler({
+      apiKey: 'test-key',
+      fetchFn: delayedFetch as unknown as typeof fetch,
+    });
+
+    const rules = Array.from({ length: 49 }, (_, i) => ({
+      id: `R-${i + 1}`,
+      priority: i + 1,
+      enabled: true,
+      text: `Unique rule text #${i + 1}`,
+    }));
+
+    const t0 = Date.now();
+    const compiled = await compiler.compileRuleset({
+      version: 'R-49',
+      default: { decision: 'APPROVE', reason: 'NONE' },
+      rules,
+    });
+    const elapsedMs = Date.now() - t0;
+
+    expect(compiled.rules).toHaveLength(49);
+    expect(delayedFetch).toHaveBeenCalledTimes(49);
+    // Single parallel wave at 20ms latency should finish well under 500ms (7 sequential waves would take >= 140ms, and in prod >= 7s)
+    expect(elapsedMs).toBeLessThan(500);
   });
 });

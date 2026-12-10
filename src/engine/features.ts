@@ -687,7 +687,7 @@ function computeFeature(name: string, ctx: FeatureEvalContext): unknown {
   for (let i = ctx.history.length - 1; i >= 0; i--) {
     const rec = ctx.history[i];
     if (rec.tsInfo.epochMs < minMs) {
-      break;
+      continue;
     }
     if (rec.tsInfo.epochMs > nowMs) {
       continue;

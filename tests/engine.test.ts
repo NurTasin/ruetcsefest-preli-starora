@@ -288,4 +288,61 @@ describe('Built-in facts and features', () => {
     expect(res.reason_codes).toEqual(['ACCOUNT_TAKEOVER', 'MULE_ACTIVITY', 'CARD_TESTING']);
     expect(res.shouldFreeze).toBe(true);
   });
+
+  it('computes f.failed_logins_20m accurately even if an intermediate history entry has an earlier timestamp', () => {
+    const history: HistoryRecord[] = [
+      {
+        seq: 6,
+        tsInfo: parseDhakaTimestamp('2026-12-10T22:50:00+06:00')!,
+        event: {
+          session_id: 'S-1',
+          seq: 6,
+          type: 'LOGIN',
+          ts: '2026-12-10T22:50:00+06:00',
+          received_at: '2026-12-10T22:50:00+06:00',
+          customer: makeCustomer({ id: 'C-100' }),
+          device_id: 'D-1',
+          geo: 'Dhaka',
+          success: false,
+        },
+      },
+      // Non-monotonic earlier timestamp at higher seq should not break scan before seq 6
+      makeTransfer(7, '2026-12-10T22:40:00+06:00', {
+        customer: makeCustomer({ id: 'C-100' }),
+      }),
+    ];
+
+    const current = makeTransfer(11, '2026-12-10T23:01:00+06:00', {
+      customer: makeCustomer({ id: 'C-100' }),
+    });
+
+    const rules: CompiledRule[] = [
+      {
+        id: 'R-FAIL-20',
+        priority: 10,
+        enabled: true,
+        when: { fact: 'f.failed_logins_20m', op: 'gte', value: 1 },
+        then: { decision: 'HOLD', reason: 'ACCOUNT_TAKEOVER', freeze: false },
+        stop: true,
+      },
+    ];
+
+    const ruleset: CompiledRuleset = {
+      version: 'V-1',
+      default: { decision: 'APPROVE', reason: 'NONE' },
+      rules,
+      requiredFacts: collectRequiredFacts(rules),
+    };
+
+    const res = evaluateRuleset(ruleset, {
+      event: current.event,
+      tsInfo: current.tsInfo,
+      accountBalanceBefore: 50000,
+      confirmedFraudPayees: new Set(),
+      history,
+    });
+
+    expect(res.facts['f.failed_logins_20m']).toBe(1);
+    expect(res.decision).toBe('HOLD');
+  });
 });

@@ -7,7 +7,8 @@ const host = process.env.HOST ?? '0.0.0.0';
 const apiKey = process.env.DEEPSEEK_API_KEY ?? '';
 const baseUrl = process.env.DEEPSEEK_BASE_URL ?? 'https://api.deepseek.com';
 const model = process.env.DEEPSEEK_MODEL ?? 'deepseek-chat';
-const timeoutMs = Number(process.env.COMPILER_TIMEOUT_MS ?? 6500);
+const timeoutMs = Number(process.env.COMPILER_TIMEOUT_MS ?? 7200);
+const maxConcurrency = Number(process.env.COMPILER_MAX_CONCURRENCY ?? 50);
 const sessionTtlMs = Number(process.env.SESSION_TTL_MS ?? 600_000);
 
 const compiler = new DeepSeekRuleCompiler({
@@ -15,6 +16,7 @@ const compiler = new DeepSeekRuleCompiler({
   baseUrl,
   model,
   timeoutMs,
+  maxConcurrency,
 });
 
 const app = buildServer({

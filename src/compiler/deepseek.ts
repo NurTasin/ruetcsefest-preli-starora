@@ -38,8 +38,8 @@ export class DeepSeekRuleCompiler implements RuleCompiler {
     this.apiKey = options.apiKey;
     this.baseUrl = (options.baseUrl ?? 'https://api.deepseek.com').replace(/\/+$/, '');
     this.model = options.model ?? 'deepseek-chat';
-    this.timeoutMs = options.timeoutMs ?? 6500;
-    this.maxConcurrency = options.maxConcurrency ?? 8;
+    this.timeoutMs = options.timeoutMs ?? 7200;
+    this.maxConcurrency = options.maxConcurrency ?? 50;
     this.cacheSize = options.cacheSize ?? 10_000;
     this.fetchFn = options.fetchFn ?? fetch;
   }
@@ -196,12 +196,12 @@ export class DeepSeekRuleCompiler implements RuleCompiler {
       try {
         await Promise.all(workers);
       } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Unknown compilation error';
+        console.warn(`[DeepSeekRuleCompiler] compilation failed for ruleset ${raw.version}: ${msg}`);
         if (err instanceof CompilationError) {
           throw err;
         }
-        throw new CompilationError(
-          err instanceof Error ? err.message : 'Unknown compilation error',
-        );
+        throw new CompilationError(msg);
       }
     }
 

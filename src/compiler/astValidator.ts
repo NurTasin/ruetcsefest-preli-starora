@@ -26,8 +26,8 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
 }
 
 function validateCondition(node: unknown, depth: number): string | null {
-  if (depth > 5) {
-    return 'Condition nesting depth exceeds maximum of 5';
+  if (depth > 16) {
+    return 'Condition nesting depth exceeds maximum of 16';
   }
   if (!isPlainObject(node)) {
     return 'Condition node must be a plain object';
